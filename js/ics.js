@@ -7,14 +7,20 @@ const esc = (s) => String(s || '')
   .replace(/,/g, '\\,')
   .replace(/\r?\n/g, '\\n');
 
-// RFC 5545: 75 octet 줄바꿈
+// RFC 5545: 75 octet 줄바꿈 (TextEncoder가 없는 환경도 고려)
+function byteLen(s) {
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+  let n = 0;
+  for (const ch of s) n += ch.codePointAt(0) > 0x7ff ? 3 : ch.codePointAt(0) > 0x7f ? 2 : 1;
+  return n;
+}
+
 function fold(line) {
-  const bytes = new TextEncoder().encode(line);
-  if (bytes.length <= 73) return line;
+  if (byteLen(line) <= 73) return line;
   const out = [];
   let chunk = '';
   for (const ch of line) {
-    if (new TextEncoder().encode(chunk + ch).length > 73) {
+    if (byteLen(chunk + ch) > 73) {
       out.push(chunk);
       chunk = ' ' + ch;
     } else {

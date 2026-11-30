@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>챙김 발표자료</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#17181a;--ink2:#4d525a;--ink3:#868b93;--line:#e2ddd1;--accent:#c8402f;--paper:#f7f5ef;--green:#1d6b57}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.slide{
+  position:relative;width:1280px;height:720px;background:var(--paper);overflow:hidden;
+  padding:64px 72px 56px;display:flex;flex-direction:column;page-break-after:always;break-after:page;word-break:keep-all;
+}
+.slide:last-child{page-break-after:auto}
+.slide-num{position:absolute;right:72px;bottom:34px;font-size:12px;color:var(--ink3);letter-spacing:.08em}
+.tag{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-bottom:14px}
+h1{font-size:52px;line-height:1.18;letter-spacing:-.04em;font-weight:800}
+h2{font-size:38px;line-height:1.25;letter-spacing:-.035em;font-weight:800;margin-bottom:10px}
+h2 em{font-style:normal;color:var(--accent)}
+h3{font-size:17px;letter-spacing:-.02em;margin-bottom:8px}
+p{font-size:17px;line-height:1.6;color:var(--ink2)}
+.lead{font-size:20px;color:var(--ink2);margin-top:14px}
+.grid{display:grid;gap:20px;flex:1;margin-top:28px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.card .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;font-size:13px;font-weight:800;margin-bottom:12px}
+.card p{font-size:15px;color:var(--ink2)}
+.kicker{font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.06em;margin-bottom:6px}
+.quote{border-left:4px solid var(--accent);padding:10px 0 10px 18px;font-size:19px;line-height:1.55;color:var(--ink);font-weight:600}
+.small{font-size:13.5px;color:var(--ink3)}
+.footer-line{position:absolute;left:72px;bottom:34px;font-size:12.5px;color:var(--ink3)}
+.mono{font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--ink3);font-weight:700;letter-spacing:.03em}
+td b{font-weight:800}
+.ok{color:var(--green);font-weight:800}
+.bad{color:var(--accent);font-weight:800}
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 24px 50px -34px rgba(0,0,0,.5)}
+.shot img{display:block;width:100%}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#fff;border:1px solid var(--line)}
+.dark{background:#17181a;color:#fff}
+.dark h1,.dark h2{color:#fff}
+.dark p,.dark .small{color:#b9bcc2}
+.dark .tag{color:#ff8a76}
+.dark .footer-line,.dark .slide-num{color:#6f747c}
+.cover{justify-content:center}
+.cover h1{font-size:64px}
+.cover .sub{font-size:20px;color:#c9ccd2;margin-top:20px;line-height:1.6}
+.meta-row{display:flex;gap:26px;margin-top:44px;font-size:14px;color:#8d939c}
+.meta-row b{color:#fff;font-weight:700}
+.flow{display:flex;align-items:stretch;gap:14px}
+.flow .step{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.flow .step .k{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.06em;margin-bottom:6px}
+.arrow{display:grid;place-items:center;color:var(--ink3);font-size:20px}
+.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;flex:1;margin-top:24px;align-items:start}
+.bullets{list-style:none;display:grid;gap:12px}
+.bullets li{position:relative;padding-left:20px;font-size:15.5px;line-height:1.55;color:var(--ink2)}
+.bullets li::before{content:'';position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.bullets li b{color:var(--ink)}
+.proof{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-size:14px}
+.proof .src{background:#faf8f3;border-left:3px solid var(--line);padding:9px 12px;margin-top:8px;color:var(--ink2);font-size:13.5px;border-radius:0 8px 8px 0}
+.badge-ok{color:var(--green);font-weight:800;font-size:12px}
+.num-big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.url{font-family:ui-monospace,monospace;font-size:17px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;display:inline-block}
+@media print{ body{background:#fff} .slide{margin:0} @page{size:1280px 720px;margin:0} }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide dark cover" style="justify-content:center">
+  <div style="display:flex;align-items:center;gap:36px">
+    <div style="flex:1 1 auto;min-width:0">
+      <span class="tag" style="margin-bottom:0">2026 세종사이버대학교 AI학과 · 일상의 편리를 위한 AI서비스개발</span>
+      <h1 style="margin-top:22px">챙김</h1>
+      <p class="sub">공지를 붙여넣으면, 챙길 것만 남습니다.<br>학교·학원 공지에서 마감·제출물·준비물만 뽑아<br>체크리스트와 캘린더 알림으로 바꿔 주는 AI 서비스</p>
+      <div class="meta-row">
+        <span>출품 <b>한지유</b> · 개인</span>
+        <span>2026. 12.</span>
+      </div>
+    </div>
+    <div style="flex:0 0 470px;margin-right:-40px;transform:rotate(-4deg);border-radius:16px;overflow:hidden;box-shadow:0 40px 80px -30px #000">
+      <img src="assets/crop-result.png" style="display:block;width:100%" alt="">
+    </div>
+  </div>
+  <div class="slide-num">01 / 12</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <span class="tag">문제</span>
+  <h2>공지는 늘어나는데,<br>정작 <em>챙겨야 할 문장</em>은 한두 줄입니다</h2>
+  <div class="grid g2">
+    <div>
+      <p>학교 가정통신문, 카톡으로 오는 반 공지, 학원 안내문. 하루에도 몇 개씩 쌓이지만 정작 중요한 문장은 인사말과 안내 문구 사이에 섞여 있습니다.</p>
+      <div class="quote" style="margin-top:22px">“참가비 25,000원은 12월 8일(화)까지 담임선생님께”</div>
+      <p class="small" style="margin-top:10px">이 한 줄을 놓치면 신청이 취소되고, 준비물을 놓치면 아이가 교실에서 혼자가 됩니다.</p>
+    </div>
+    <div class="card">
+      <h3>지금 사람들이 하는 일</h3>
+      <ul class="bullets" style="margin-top:10px">
+        <li>카톡방을 위로 올려 다시 읽기</li>
+        <li>급하게 메모장에 날짜만 적어 두기</li>
+        <li>가족 단톡방에 캡처를 다시 보내기</li>
+        <li>요약 AI에 넣어 보지만 <b>“무엇을 언제까지”</b>로는 바뀌지 않음</li>
+      </ul>
+      <p class="small" style="margin-top:14px">요약은 읽을 거리를 줄여 주지만, 할 일을 대신 처리해 주지는 않습니다.</p>
+    </div>
+  </div>
+  <div class="slide-num">02 / 12</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <span class="tag">기존 방법의 한계</span>
+  <h2>세 가지 모두 <em>‘읽는 일’</em>에서 멈춥니다</h2>
+  <div class="grid g3">
+    <div class="card">
+      <span class="n">1</span>
+      <h3>카톡 스크롤</h3>
+      <p>공지가 대화에 묻힙니다. 중요한 공지와 잡담이 같은 목록에 있으니 다시 찾기 어렵습니다.</p>
+    </div>
+    <div class="card">
+      <span class="n">2</span>
+      <h3>수기 메모</h3>
+      <p>옮겨 적는 순간 원문과 어긋납니다. “12월 8일(화)”을 “12월 8일”로만 적으면 요일을 확인할 수 없습니다.</p>
+    </div>
+    <div class="card">
+      <span class="n">3</span>
+      <h3>범용 요약 AI</h3>
+      <p>문단을 줄여 줄 뿐, 마감일과 준비물을 뽑아 캘린더에 넣어 주지는 않습니다. 결국 사람이 다시 정리합니다.</p>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:26px"><b>챙김의 기준</b> — 읽고 끝내지 않고, <b>오늘 할 수 있는 형태로 바꿔 놓는 것.</b></p>
+  <div class="slide-num">03 / 12</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <span class="tag">서비스</span>
+  <h2>붙여넣고, 뽑고, 챙깁니다</h2>
+  <div class="flow" style="margin-top:30px">
+    <div class="step"><div class="k">STEP 1</div><h3>공지를 붙여넣기</h3><p class="small">가정통신문·카톡 공지·학원 안내문을 그대로. 여러 개를 한 번에 넣어도 됩니다.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="k">STEP 2</div><h3>챙길 것만 뽑기</h3><p class="small">AI가 마감·제출물·준비물·금액을 뽑고, 항목마다 원문 근거 문장을 남깁니다.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="k">STEP 3</div><h3>체크 + 캘린더</h3><p class="small">체크리스트로 하나씩 지우고, 캘린더 파일(.ics)로 휴대폰 알림까지 겁니다.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:26px;flex:0">
+    <div class="card" style="padding:18px 20px"><span class="kicker">결과 1</span><h3>체크리스트</h3><p class="small">마감 → 일정 → 준비물 순서로 정리</p></div>
+    <div class="card" style="padding:18px 20px"><span class="kicker">결과 2</span><h3>캘린더 파일(.ics)</h3><p class="small">마감 하루 전 알림 포함</p></div>
+    <div class="card" style="padding:18px 20px"><span class="kicker">결과 3</span><h3>요약 문장</h3><p class="small">가족에게 보낼 문장으로 복사</p></div>
+  </div>
+  <div class="slide-num">04 / 12</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <span class="tag">실제 화면</span>
+  <h2 style="font-size:30px;margin-bottom:16px">현장체험학습 공지 한 장을 넣으면 이렇게 정리됩니다</h2>
+  <div style="display:flex;gap:16px;flex:1;min-height:0;align-items:stretch">
+    <div class="shot" style="height:470px;flex:0 0 auto"><img src="assets/crop-input.png" style="height:470px;width:auto" alt="공지 원문 입력"></div>
+    <div class="shot" style="height:470px;flex:0 0 auto"><img src="assets/crop-result.png" style="height:470px;width:auto" alt="분석 결과"></div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:14px;padding-left:8px">
+      <div class="card" style="padding:14px 16px"><div class="kicker">걷어낸 것</div><p class="small" style="margin:0">인사말, 감사 문구, 연락처, “추후 안내”</p></div>
+      <div class="card" style="padding:14px 16px"><div class="kicker">남긴 것</div><p class="small" style="margin:0">마감 2건 · 일정 1건 · 준비물 5개 · 납부 25,000원</p></div>
+      <div class="card" style="padding:14px 16px"><div class="kicker">함께 붙은 것</div><p class="small" style="margin:0">항목마다 원문 근거 문장, 원문 일치 10/10</p></div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:12px">예시 공지 「현장체험학습 안내」를 그대로 넣은 화면 · 왼쪽 입력, 가운데 결과</p>
+  <div class="slide-num">05 / 12</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <span class="tag">설계 1 · 신뢰</span>
+  <h2>AI를 그대로 믿지 않고, <em>원문과 다시 대조</em>합니다</h2>
+  <div class="two-col">
+    <div>
+      <ul class="bullets">
+        <li><b>근거 강제</b> — 프롬프트에서 모든 항목에 원문 문장을 <b>한 글자도 바꾸지 않고</b> 인용하도록 지시합니다.</li>
+        <li><b>재대조</b> — 받은 문장이 실제 원문에 있는지 프로그램이 다시 확인합니다. 없으면 ‘원문에 없음’으로 표시합니다.</li>
+        <li><b>요일 검증</b> — 날짜와 요일이 어긋나면 사람에게 알립니다. AI가 만든 그럴듯한 거짓 날짜를 걸러내는 장치입니다.</li>
+      </ul>
+      <p class="small" style="margin-top:16px">결과 화면의 ‘원문 일치 n/n’이 이 검증을 통과한 비율입니다. 원문에서 확인되지 않은 항목은 <b>‘확인 필요’</b>로 표시하고, 캘린더로 내보낼 때 한 번 더 물어봅니다.</p>
+      <div class="proof" style="margin-top:18px;font-size:12.5px;line-height:1.75;color:var(--ink2)">
+        <b style="font-size:11.5px;color:var(--ink3);letter-spacing:.04em">프롬프트에 넣은 규칙 (발췌)</b><br>
+        2. 모든 항목에 원문 근거 문장을 그대로(한 글자도 바꾸지 않고) 넣는다.<br>
+        4. 마감이 있는 것은 deadline에 YYYY-MM-DD로 넣는다.<br>
+        9. 날짜와 요일이 맞지 않으면 needs_check에 적는다.
+      </div>
+    </div>
+    <div class="proof">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>참가비 납부</b><span class="badge-ok">원문 일치</span>
+      </div>
+      <div class="small" style="margin-top:4px">12월 8일(화) 마감 · 1인 25,000원 · 담임선생님께</div>
+      <div class="src">“참가비: 1인 25,000원 (12월 8일(화)까지 담임선생님께 현금 또는 계좌이체)”</div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>요일이 맞지 않는 경우</b><span class="bad">확인 필요</span>
+      </div>
+      <div class="small" style="margin-top:4px">원문은 월요일인데 계산된 날짜는 화요일입니다 → 사용자에게 표시</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:22px;flex-wrap:wrap">
+    <span class="pill" style="background:#fff">공지 원문</span><span class="small">→</span>
+    <span class="pill" style="background:#fff">① AI 추출 · JSON 스키마 고정</span><span class="small">→</span>
+    <span class="pill" style="background:#fff">② 근거 문장 재대조</span><span class="small">→</span>
+    <span class="pill" style="background:#fff">③ 날짜 규칙 엔진</span><span class="small">→</span>
+    <span class="pill" style="background:#fff">④ 체크리스트 · 캘린더</span>
+  </div>
+  <div class="slide-num">06 / 12</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <span class="tag">설계 2 · 날짜</span>
+  <h2>“다음 주 화요일”을 <em>실제 날짜</em>로 바꿉니다</h2>
+  <div class="two-col">
+    <div>
+      <p>공지의 날짜는 사람 말입니다. “이번 주 금요일”, “12/8까지”, “12월 8일(화)”은 기계가 그대로 캘린더에 넣을 수 없습니다.</p>
+      <ul class="bullets" style="margin-top:16px">
+        <li><b>규칙 엔진</b>이 오늘 날짜를 기준으로 상대 표현을 절대 날짜로 계산합니다.</li>
+        <li>연도가 없으면 <b>가장 가까운 다음 날</b>로 해석합니다. 12월에 “1월 5일”이 나오면 내년으로 봅니다.</li>
+        <li>AI가 낸 날짜와 규칙 엔진의 계산이 다르면 <b>둘 다 보여 주고</b> 사람이 고르게 합니다.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>공지에 적힌 표현</th><th>계산된 날짜 (기준 2026-12-01 화)</th></tr>
+        <tr><td>12월 11일(금)</td><td><b>2026-12-11 금</b> <span class="ok">일치</span></td></tr>
+        <tr><td>다음 주 화요일</td><td><b>2026-12-08</b> 화</td></tr>
+        <tr><td>이번 주 금요일</td><td><b>2026-12-04</b> 금</td></tr>
+        <tr><td>12/15</td><td><b>2026-12-15</b> 화</td></tr>
+        <tr><td>12월 8일(월)</td><td><b>2026-12-08</b> 화 <span class="bad">요일 불일치</span></td></tr>
+      </table>
+      <p class="small" style="margin-top:10px">같은 계산기를 테스트 7종에 돌려 모두 일치했고, 일부러 틀린 요일을 넣었을 때 정확히 잡아냈습니다.</p>
+    </div>
+  </div>
+  <div class="slide-num">07 / 12</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="tag">설계 3 · 산출물</span>
+  <h2>정리에서 끝내지 않고 <em>알림까지</em> 만듭니다</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>캘린더 파일(.ics)</h3>
+      <p>표준 캘린더 형식으로 만들어 휴대폰 기본 캘린더에 그대로 들어갑니다. 마감 항목에는 <b>하루 전 알림</b>이 함께 들어가, 앱을 다시 열지 않아도 잊지 않게 합니다.</p>
+      <div class="proof" style="margin-top:14px;font-size:12.5px;color:var(--ink2)">
+        BEGIN:VEVENT<br>DTSTART;VALUE=DATE:20261208<br>SUMMARY:[납부] 참가비 납부<br>TRIGGER:-PT15H
+      </div>
+    </div>
+    <div class="card">
+      <h3>AI가 멈춰도 빈 화면은 없습니다</h3>
+      <p>무료 AI가 붐비거나 응답이 없으면 <b>규칙 기반 분석</b>으로 자동 전환합니다. 날짜·‘까지’·준비물 같은 표지로 항목을 뽑고, AI가 돌아오면 다시 정밀 분석합니다.</p>
+      <p class="small" style="margin-top:12px">원하면 OpenAI 키를 넣어 쓸 수도 있습니다. 키는 이 탭에만 보관되고 탭을 닫으면 지워집니다.</p>
+      <p class="small" style="margin-top:10px">화면은 모두 HTML·CSS·JavaScript로 직접 작성했습니다. 프레임워크 없이 GitHub Pages에서 돌아갑니다.</p>
+    </div>
+  </div>
+  <div class="slide-num">08 / 12</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <span class="tag">검증</span>
+  <h2>시험 공지 6종을 실제 화면에서 돌린 결과</h2>
+  <div class="grid" style="grid-template-columns:1.4fr .6fr;margin-top:18px;flex:0 0 auto">
+    <div class="card" style="padding:16px 20px">
+      <table>
+        <tr><th>공지 유형</th><th>항목</th><th>원문 일치</th><th>특이점</th></tr>
+        <tr><td>현장체험학습</td><td>10</td><td><b>10/10</b></td><td>—</td></tr>
+        <tr><td>학원 12월 안내</td><td>8</td><td><b>8/8</b></td><td>—</td></tr>
+        <tr><td>반 공지(수행평가)</td><td>9</td><td><b>9/9</b></td><td>기한 불명 2건 표시</td></tr>
+        <tr><td>방과후 신청(표·범위)</td><td>3</td><td><b>3/3</b></td><td>기간 12/1~12/5 → 마감 12/5</td></tr>
+        <tr><td>모호한 일정 안내</td><td>3</td><td><b>3/3</b></td><td>“다음 주 중” → 날짜 미정 처리</td></tr>
+        <tr><td>학교 축제(긴 공지)</td><td>5</td><td><b>5/5</b></td><td>—</td></tr>
+        <tr><td colspan="1"><b>합계</b></td><td><b>38</b></td><td class="ok">38/38</td><td>화면 오류 0건</td></tr>
+      </table>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:16px">
+      <div><div class="num-big">38<span style="font-size:17px">개</span></div><div class="small">뽑아낸 챙길 항목</div></div>
+      <div><div class="num-big ok" style="color:var(--green)">100<span style="font-size:17px">%</span></div><div class="small">근거 문장이 원문에 있는 비율</div></div>
+      <div><div class="num-big">27<span style="font-size:17px">개</span></div><div class="small">날짜가 계산된 항목</div></div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:16px;line-height:1.75">
+    검사 방법 — 기준일 2026-12-01, 서비스에 들어 있는 예시 3종과 더 어려운 시험 공지 3종을 실제 화면에서 실행해 기록했습니다.<br>
+    ‘원문 일치’는 항목에 붙은 근거 문장이 원문에 그대로 있는 비율입니다. 날짜 27개 중 26개는 원문 표기와 같고, 1개(“이번 주 금요일”)는 규칙 엔진이 12월 4일로 계산했습니다.<br>
+    <b>아직 하지 않은 것</b> — 실제 학생·학부모 5명 이상을 대상으로 한 사용성 테스트. 다음 단계로 계획하고 있습니다.
+  </p>
+  <div class="slide-num">09 / 12</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <span class="tag">개인정보</span>
+  <h2>공지는 <em>가족의 생활</em>이 담긴 글입니다</h2>
+  <div class="grid g3" style="margin-top:26px;flex:0 0 auto;align-items:start">
+    <div class="card"><span class="n">1</span><h3>서버가 없습니다</h3><p>정적 사이트라 입력한 공지를 보관하는 서버가 없습니다. 새로고침하면 사라집니다.</p></div>
+    <div class="card"><span class="n">2</span><h3>보내기 전에 가립니다</h3><p>휴대폰 번호·주민등록번호 형태를 ○○로 바꾼 뒤 AI로 보냅니다. 필요 없으면 끌 수 있습니다.</p></div>
+    <div class="card"><span class="n">3</span><h3>남는 것은 체크 표시뿐</h3><p>브라우저 저장소에는 체크한 항목만 남습니다. 공지 본문은 저장하지 않습니다.</p></div>
+    <div class="card" style="grid-column:span 3;display:flex;gap:22px;align-items:center;padding:16px 22px">
+      <h3 style="margin:0;flex:0 0 auto">AI로 가는 곳도 밝힙니다</h3>
+      <p class="small" style="margin:0">무료 AI는 공개 중계 서비스(Pollinations)를 거쳐 OpenAI 모델로, 내 키는 OpenAI로 바로 보냅니다. 규칙 기반 모드는 외부 전송이 없습니다. 가린 건수는 분석 버튼 옆에 숫자로 보여 주고, 이름·주소처럼 가리지 못하는 정보가 있으면 화면에서 알립니다.</p>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:28px">접근성도 함께 봤습니다. 설치·회원가입 없이 열리고, 휴대폰 한 손으로 쓰도록 버튼을 크게 두고, 색만으로 구분하지 않도록 이름표를 붙였습니다.</p>
+  <div class="slide-num">10 / 12</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <span class="tag">확장</span>
+  <h2>다음에 붙일 것</h2>
+  <div class="grid g2" style="margin-top:26px">
+    <ul class="bullets">
+      <li><b>사진 공지</b> — 가정통신문 사진을 그대로 찍어 넣으면 글자를 읽어 뽑습니다.</li>
+      <li><b>학급 단위 공유</b> — 반장이 한 번 정리하면 반 전체가 같은 체크리스트를 받습니다.</li>
+      <li><b>알림 구독</b> — 마감 전날 아침에 알림을 보내는 정기 실행.</li>
+    </ul>
+    <ul class="bullets">
+      <li><b>다국어</b> — 다문화 가정을 위해 공지를 모국어로 함께 보여 줍니다.</li>
+      <li><b>기록</b> — 지난 공지에서 “이번 학기 제출물” 목록을 다시 뽑습니다.</li>
+      <li><b>오프라인</b> — 규칙 엔진을 더 넓혀 인터넷 없이도 정리가 되게 합니다.</li>
+    </ul>
+  </div>
+  <p class="lead" style="margin-top:24px">목표는 기능을 늘리는 것이 아니라, <b>놓치는 일을 0에 가깝게</b> 만드는 것입니다.</p>
+  <div class="slide-num">11 / 12</div>
+</section>
+
+<!-- 12 -->
+<section class="slide dark" style="justify-content:center">
+  <span class="tag">마무리</span>
+  <h2 style="font-size:44px;line-height:1.3">공지를 읽는 일에서,<br><span style="color:#ff8a76">챙기는 일</span>로 넘어가도록.</h2>
+  <p style="margin-top:22px;font-size:18px">회원가입도 설치도 없이 지금 열어 볼 수 있습니다.</p>
+  <div style="margin-top:26px">
+    <span class="url" style="background:#22252a;border-color:#34383f;color:#fff">https://hadangs516.github.io/chaenggim/</span>
+  </div>
+  <div class="meta-row"><span>출품 <b>한지유</b></span><span>소스 <b>github.com/hadangs516/chaenggim</b></span></div>
+  <div class="slide-num">12 / 12</div>
+</section>
+
+</body>
+</html>

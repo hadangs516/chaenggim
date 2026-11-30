@@ -66,7 +66,7 @@
         <label class="switch">
           <input type="checkbox" id="maskToggle" checked>
           <span class="switch-box" aria-hidden="true"></span>
-          <span class="switch-text">전송 전 개인정보 가리기<small>전화번호·주민번호 형태를 ○○로 바꿔 전송합니다</small></span>
+          <span class="switch-text">전송 전 개인정보 가리기<small id="piiHint">휴대폰 번호·주민등록번호를 브라우저에서 ○○로 바꾼 뒤 전송합니다</small></span>
         </label>
         <button type="button" class="primary-btn" id="analyzeBtn">
           <span class="btn-label">챙길 것 뽑기</span>
@@ -147,10 +147,18 @@
     </div>
 
     <div class="privacy-note">
-      <h3>개인정보</h3>
+      <h3>개인정보와 데이터 흐름</h3>
       <p>
-        계정을 만들지 않고, 입력한 공지를 서버에 저장하지 않습니다. 분석을 위해 공지 본문이 AI 서비스(OpenAI 모델)로 전송되며,
-        전송 전에 전화번호·주민등록번호 형태를 자동으로 가립니다(끄실 수 있습니다). 체크 표시만 이 브라우저에 남습니다.
+        계정을 만들지 않고, 입력한 공지를 서버에 저장하지 않습니다(챙김에는 서버가 없습니다). 다만 분석 방식에 따라 글이 가는 곳이 다릅니다.
+      </p>
+      <ul class="fact-list" style="margin-top:10px">
+        <li><b>무료 AI</b> 공지 본문이 공개 AI 중계 서비스(Pollinations)를 거쳐 OpenAI 모델로 전송됩니다.</li>
+        <li><b>내 OpenAI 키</b> 브라우저에서 OpenAI로 바로 보냅니다. 키는 탭을 닫으면 지워집니다.</li>
+        <li><b>규칙 기반</b> 외부 전송이 전혀 없습니다(브라우저 안에서만 계산).</li>
+      </ul>
+      <p style="margin-top:10px">
+        전송 전에 휴대폰 번호·주민등록번호 형태를 자동으로 가리며, 가린 건수를 버튼 옆에 보여 줍니다.
+        이름·주소·계좌번호까지 모두 가리지는 못하므로, 민감한 공지는 이름을 지우거나 규칙 기반 모드로 쓰세요.
       </p>
     </div>
   </section>
@@ -193,6 +201,20 @@
       <button class="primary-btn" value="close">닫기</button>
     </div>
   </form>
+</dialog>
+
+<!-- 전송 전 확인 -->
+<dialog id="sendDialog" class="dialog" aria-labelledby="sendTitle">
+  <div class="dialog-inner">
+    <h2 id="sendTitle">전송 전 확인</h2>
+    <p class="dialog-desc">아래 내용이 AI로 전송됩니다. 이름·주소·계좌번호처럼 자동으로 가리지 못하는 정보가 남아 있지 않은지 확인해 주세요.</p>
+    <div class="send-preview" id="sendPreview"></div>
+    <label class="confirm-check"><input type="checkbox" id="sendConfirm"> <span>가려지지 않은 개인정보가 없는지 확인했습니다</span></label>
+    <div class="dialog-actions">
+      <button type="button" class="link-btn" id="sendRules">규칙 기반으로 분석 (전송 없음)</button>
+      <button type="button" class="primary-btn" id="sendGo">전송하고 분석</button>
+    </div>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

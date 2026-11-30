@@ -28,7 +28,6 @@ const STORE = {
   engine: 'chaenggim.engine.v1',
   key: 'chaenggim.key.v1'
 };
-
 let current = null; // 마지막 분석 결과
 let controller = null;
 
@@ -51,6 +50,11 @@ function itemKey(it) {
   return `${it.kind}|${it.title}|${it.deadline || it.date || ''}`;
 }
 
+/** 원문 확인이 필요한 항목인가 (근거 불일치 또는 날짜 경고) */
+function isRisky(it) {
+  return Boolean((it.warnings && it.warnings.length) || (it.verify && it.verify.level !== 'exact'));
+}
+
 function setLoading(on) {
   el.analyze.disabled = on;
   el.analyze.classList.toggle('is-loading', on);
@@ -69,7 +73,33 @@ el.input.addEventListener('input', () => {
   const n = el.input.value.length;
   el.count.textContent = `${n.toLocaleString()}자`;
   el.count.style.color = n > 12000 ? 'var(--accent)' : '';
+  updatePIIHint();
 });
+
+/** 전송 전에 가릴 개인정보가 몇 건인지 미리 보여 준다 */
+function updatePIIHint() {
+  const hint = document.getElementById('piiHint');
+  if (!hint) return;
+  if (!el.mask.checked) {
+    hint.textContent = '가리기를 꺼 두었습니다. 공지 내용이 그대로 전송됩니다.';
+    hint.style.color = 'var(--accent)';
+    return;
+  }
+  const raw = el.input.value;
+  if (!raw.trim()) {
+    hint.textContent = '휴대폰 번호·주민등록번호를 브라우저에서 ○○로 바꾼 뒤 전송합니다';
+    hint.style.color = '';
+    return;
+  }
+  const { count } = maskPII(raw);
+  if (count > 0) {
+    hint.textContent = `이 공지에서 ${count}건을 가린 뒤 전송합니다 (휴대폰·주민등록번호 형태)`;
+    hint.style.color = 'var(--green)';
+  } else {
+    hint.textContent = '가릴 개인정보를 찾지 못했습니다. 이름·주소는 직접 확인해 주세요';
+    hint.style.color = '';
+  }
+}
 
 document.querySelectorAll('[data-sample]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -90,7 +120,7 @@ el.clear.addEventListener('click', () => {
 /* ---------- 설정 ---------- */
 function readSettings() {
   const engine = localStorage.getItem(STORE.engine) || 'auto';
-  const key = localStorage.getItem(STORE.key) || '';
+  const key = sessionStorage.getItem(STORE.key) || '';
   return { engine, key };
 }
 
@@ -104,7 +134,7 @@ function applySettingsToUI() {
 
 function updateEngineNote(engine) {
   if (engine === 'rules') el.note.textContent = '규칙 기반 모드입니다. 공지가 AI 서버로 전송되지 않습니다.';
-  else if (engine === 'openai') el.note.textContent = '내 OpenAI 키로 분석합니다. 키는 이 브라우저에만 저장되고 OpenAI로만 전송됩니다.';
+  else if (engine === 'openai') el.note.textContent = '내 OpenAI 키로 분석합니다. 키는 이 탭에만 보관되고 OpenAI로만 전송됩니다(탭을 닫으면 지워집니다).';
   else el.note.textContent = '분석에는 무료 AI가 쓰입니다. 입력한 공지는 분석을 위해 AI 서버로 전송되며, 이 브라우저에는 저장되지 않습니다.';
 }
 
@@ -122,13 +152,13 @@ document.querySelectorAll('input[name=engine]').forEach((r) => {
 });
 
 el.apiKey.addEventListener('input', () => {
-  if (el.apiKey.value.trim()) localStorage.setItem(STORE.key, el.apiKey.value.trim());
-  else localStorage.removeItem(STORE.key);
+  if (el.apiKey.value.trim()) sessionStorage.setItem(STORE.key, el.apiKey.value.trim());
+  else sessionStorage.removeItem(STORE.key);
 });
 
 el.settingsReset.addEventListener('click', () => {
   localStorage.removeItem(STORE.engine);
-  localStorage.removeItem(STORE.key);
+  sessionStorage.removeItem(STORE.key);
   applySettingsToUI();
   toast('기본값으로 돌렸습니다');
 });
@@ -154,6 +184,14 @@ async function run() {
     masked = m.count;
   }
 
+  // AI로 보내기 전에 한 번 확인한다 (이 탭에서 한 번만)
+  let engineToUse = engine;
+  if (engine !== 'rules') {
+    const decision = await askSendConfirm(payload);
+    if (decision === 'cancel') return;
+    if (decision === 'rules') engineToUse = 'rules';
+  }
+
   controller?.abort();
   controller = new AbortController();
 
@@ -162,17 +200,28 @@ async function run() {
   el.loading.hidden = false;
   markStep(0);
   setLoading(true);
-  const t0 = performance.now();
 
   try {
     let result;
-    if (engine === 'rules') {
+    if (engineToUse === 'rules') {
       markStep(2);
       result = ruleExtract(payload, refISO);
       result.masked = masked;
     } else {
       const stageTimer = [setTimeout(() => markStep(2), 2600), setTimeout(() => markStep(3), 6000)];
-      const out = await analyze(payload, { engine, apiKey: key, refISO, signal: controller.signal });
+      let out;
+      try {
+        out = await analyze(payload, { engine: engineToUse, apiKey: key, refISO, signal: controller.signal });
+      } catch (e) {
+        if (e instanceof AIError && e.code === 'BUSY') {
+          toast('무료 AI가 붐벼서 8초 뒤 한 번 더 시도합니다', 4000);
+          markStep(1);
+          await new Promise((r) => setTimeout(r, 8000));
+          out = await analyze(payload, { engine: engineToUse, apiKey: key, refISO, signal: controller.signal });
+        } else {
+          throw e;
+        }
+      }
       stageTimer.forEach(clearTimeout);
       result = normalizeAI(out.data, payload, refISO);
       result.model = out.model;
@@ -193,6 +242,39 @@ async function run() {
   } finally {
     setLoading(false);
   }
+}
+
+const SEND_CONFIRMED = 'chaenggim.sendconfirm.v1';
+
+/** 전송 직전 확인창. 'ok' | 'rules' | 'cancel' */
+function askSendConfirm(payload) {
+  return new Promise((resolve) => {
+    if (sessionStorage.getItem(SEND_CONFIRMED) === '1') { resolve('ok'); return; }
+    const dlg = document.getElementById('sendDialog');
+    if (!dlg || typeof dlg.showModal !== 'function') { resolve('ok'); return; }
+    const preview = document.getElementById('sendPreview');
+    const cb = document.getElementById('sendConfirm');
+    const go = document.getElementById('sendGo');
+    const rules = document.getElementById('sendRules');
+
+    preview.textContent = payload.length > 700 ? payload.slice(0, 700) + '\n…' : payload;
+    cb.checked = false;
+    go.disabled = true;
+
+    const onCb = () => { go.disabled = !cb.checked; };
+    cb.addEventListener('change', onCb);
+    const finish = (v) => {
+      cb.removeEventListener('change', onCb);
+      go.onclick = null;
+      rules.onclick = null;
+      if (dlg.open) dlg.close();
+      resolve(v);
+    };
+    go.onclick = () => { sessionStorage.setItem(SEND_CONFIRMED, '1'); finish('ok'); };
+    rules.onclick = () => finish('rules');
+    dlg.addEventListener('cancel', () => finish('cancel'), { once: true });
+    dlg.showModal();
+  });
 }
 
 function renderError(err, payload, refISO, masked) {
@@ -248,13 +330,15 @@ function ddayPill(it) {
 function renderItem(it, checked) {
   const when = it.deadline || it.date;
   const src = it.source ? `<span>· ${escapeHTML(it.source)}</span>` : '';
+  const risky = isRisky(it);
   const verify = it.verify && it.verify.level !== 'exact'
     ? `<span class="verify verify-warn" title="원문에서 이 문장을 그대로 찾지 못했습니다">${escapeHTML(it.verify.label)}</span>`
     : '';
+  const riskBadge = risky ? '<span class="risk-badge">확인 필요</span>' : '';
   return `
-    <div class="item ${checked ? 'checked' : ''}" data-key="${escapeHTML(itemKey(it))}">
+    <div class="item ${checked ? 'checked' : ''} ${risky ? 'item-warn' : ''}" data-key="${escapeHTML(itemKey(it))}" title="${risky ? '원문과 대조해 직접 확인해 주세요' : ''}">
       <div class="check-wrap">
-        <input type="checkbox" id="chk-${escapeHTML(itemKey(it)).replace(/[^\w가-힣]/g, '')}" ${checked ? 'checked' : ''} aria-label="${escapeHTML(it.title)} 완료">
+        <input type="checkbox" id="chk-${escapeHTML(itemKey(it)).replace(/[^\w가-힣]/g, '')} " ${checked ? 'checked' : ''} aria-label="${escapeHTML(it.title)} 완료">
         <span class="check-box" aria-hidden="true"></span>
       </div>
       <div>
@@ -262,6 +346,7 @@ function renderItem(it, checked) {
           <span class="kind kind-${it.kind}">${it.kind}</span>
           <span class="item-title">${escapeHTML(it.title)}</span>
           ${ddayPill(it)}
+          ${riskBadge}
         </div>
         <div class="item-sub">
           ${when ? `<span class="date">${formatKDate(when)}${it.time ? ' ' + escapeHTML(it.time) : ''}${it.deadline ? ' 마감' : ''}</span>` : '<span class="date">날짜 미정</span>'}
@@ -278,19 +363,22 @@ function renderItem(it, checked) {
 function render(result, rawSource) {
   const checks = loadJSON(STORE.checks, {});
   const withDate = result.items.filter((i) => i.deadline || i.date);
-  const deadlines = withDate.filter((i) => i.deadline).sort((a, b) => a.sortKey - b.sortKey);
-  const events = withDate.filter((i) => !i.deadline).sort((a, b) => a.sortKey - b.sortKey);
   const preps = result.items.filter((i) => i.kind === '준비물');
-  const notes = result.items.filter((i) => !i.deadline && !i.date && i.kind !== '준비물');
+  const deadlines = withDate.filter((i) => i.deadline && i.kind !== '준비물').sort((a, b) => a.sortKey - b.sortKey);
+  const events = withDate.filter((i) => !i.deadline && i.kind !== '준비물' && i.kind !== '안내').sort((a, b) => a.sortKey - b.sortKey);
+  const shown = new Set([...deadlines, ...events, ...preps].map(itemKey));
+  const notes = result.items.filter((i) => !shown.has(itemKey(i)));
 
   const exact = result.items.filter((i) => i.verify?.level === 'exact').length;
+  const riskyCount = result.items.filter(isRisky).length;
   const engineBadge = result.engine === 'ai'
     ? `<span class="badge badge-ai">AI 추출 · ${escapeHTML(result.model || 'LLM')}</span>`
     : `<span class="badge badge-rules">규칙 기반 정리</span>`;
 
   const top = result.items.find((i) => typeof i.dday === 'number' && i.dday >= 0);
+  const topLabel = top ? (top.title.length > 7 ? top.title.slice(0, 7) + '…' : top.title) : '';
   const hero = top
-    ? `<div class="dday-hero"><b>${top.dday === 0 ? 'D-DAY' : 'D-' + top.dday}</b><span>${escapeHTML(top.title).slice(0, 10)}</span></div>`
+    ? `<div class="dday-hero"><b>${top.dday === 0 ? 'D-DAY' : 'D-' + top.dday}</b><span>${escapeHTML(topLabel)}</span></div>`
     : '';
 
   const prepHTML = preps.length ? `
@@ -310,6 +398,8 @@ function render(result, rawSource) {
     <div class="section-h">참고 <span class="line"></span></div>
     ${notes.map((it) => renderItem(it, checks[itemKey(it)])).join('')}` : '';
 
+  document.body.classList.add('has-result');
+
   const needsHTML = result.needsCheck?.length ? `
     <div class="check-note">
       <b>확인해 주세요 (${result.needsCheck.length})</b>
@@ -325,6 +415,7 @@ function render(result, rawSource) {
             ${engineBadge}
             <span>챙길 것 ${result.items.length}개</span>
             <span>원문 일치 ${exact}/${result.items.length}</span>
+            ${riskyCount ? `<span style="color:var(--amber)">확인 필요 ${riskyCount}</span>` : ''}
             ${result.ms ? `<span>${(result.ms / 1000).toFixed(1)}초</span>` : ''}
             ${result.masked ? `<span>개인정보 ${result.masked}건 가림</span>` : ''}
           </div>
@@ -379,8 +470,15 @@ function wireResult(result, rawSource) {
   });
 
   $('#icsBtn')?.addEventListener('click', () => {
-    const items = result.items.filter((i) => i.deadline || i.date);
+    let items = result.items.filter((i) => i.deadline || i.date);
     if (!items.length) { toast('날짜가 있는 항목이 없어 캘린더를 만들 수 없습니다'); return; }
+    const risky = items.filter(isRisky);
+    if (risky.length) {
+      const list = risky.slice(0, 6).map((i) => `· ${i.title}`).join('\n');
+      const ok = window.confirm(`원문에서 확인이 필요한 항목이 ${risky.length}개 있습니다.\n${list}\n\n이 항목을 빼고 캘린더를 만들까요?\n(취소를 누르면 전부 넣습니다. 잘못된 날짜가 들어갈 수 있습니다.)`);
+      if (ok) items = items.filter((i) => !isRisky(i));
+      if (!items.length) { toast('남은 일정이 없습니다. 원문을 확인해 주세요'); return; }
+    }
     const ics = buildICS(items);
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -424,3 +522,4 @@ function wireResult(result, rawSource) {
 /* ---------- 시작 ---------- */
 applySettingsToUI();
 el.input.dispatchEvent(new Event('input'));
+el.mask.addEventListener('change', updatePIIHint);

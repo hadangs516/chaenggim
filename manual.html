@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>챙김 사용설명서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#17181a;--ink2:#4b5057;--ink3:#7b818a;--line:#e3dfd4;--accent:#c8402f;--soft:#fbf5f1;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard Variable',Pretendard,-apple-system,system-ui,'Apple SD Gothic Neo',sans-serif;color:var(--ink);line-height:1.75;font-size:14px;word-break:keep-all;background:#f7f5ef}
+.page{width:820px;max-width:100%;margin:0 auto;background:var(--paper);padding:56px 60px 64px;box-shadow:0 20px 60px -40px rgba(0,0,0,.5)}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.mark{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+h1{font-size:26px;margin:0;letter-spacing:-.03em}
+.sub{color:var(--ink3);font-size:13px;margin-top:6px}
+h2{font-size:17px;margin:34px 0 10px;letter-spacing:-.02em;padding-left:11px;border-left:4px solid var(--accent)}
+h3{font-size:14px;margin:18px 0 6px}
+p{margin:6px 0;color:var(--ink2)}
+ol,ul{margin:6px 0 6px;padding-left:20px;color:var(--ink2)}
+li{margin:4px 0}
+b,strong{color:var(--ink)}
+figure{margin:16px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fbf9f4}
+figure img{display:block;width:100%}
+figcaption{font-size:11.5px;color:var(--ink3);padding:8px 12px;border-top:1px solid var(--line);background:#fbf9f4}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f8f6f0;font-size:12.5px}
+.note{background:var(--soft);border:1px solid #f0ded7;border-radius:10px;padding:12px 15px;margin:14px 0;font-size:13px;color:#7c3a2c}
+.note b{color:#7c3a2c}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:34px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:7px;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px;margin:10px 0}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0;color:var(--ink2)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3)}
+code{background:#f4f2ec;padding:1px 5px;border-radius:4px;font-size:12.5px}
+@media print{
+  body{background:#fff}
+  .page{width:auto;box-shadow:none;padding:0}
+  h2{break-after:avoid}
+  figure,table{break-inside:avoid}
+  @page{size:A4;margin:16mm 15mm}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand"><span class="mark">✓</span><strong style="font-size:15px">챙김</strong></div>
+    <h1>챙김 사용설명서</h1>
+    <p class="sub">학교·학원 공지에서 ‘챙길 것’만 뽑아 체크리스트와 캘린더로 만드는 AI 서비스 · 2026 세종사이버대학교 AI학과 「일상의 편리를 위한 AI서비스개발 공모전」 출품작</p>
+  </header>
+
+  <h2>1. 챙김은 무엇을 하나요</h2>
+  <p>
+    가정통신문, 카톡으로 온 반 공지, 학원 안내문을 <b>그대로 붙여넣으면</b> 인사말과 안내 문구는 걷어내고
+    실제로 해야 할 일만 날짜와 함께 정리합니다. 결과는 세 가지 형태로 바로 쓸 수 있습니다.
+  </p>
+  <table>
+    <tr><th style="width:130px">결과물</th><th>설명</th></tr>
+    <tr><td>체크리스트</td><td>제출·납부·준비물을 하나씩 지울 수 있게 정리합니다. 체크 상태는 이 브라우저에 남아 다음에 열어도 유지됩니다.</td></tr>
+    <tr><td>캘린더 파일(.ics)</td><td>내려받아 열면 휴대폰 기본 캘린더에 일정이 들어갑니다. 마감 항목은 <b>하루 전에 알림</b>이 울리도록 만들어집니다.</td></tr>
+    <tr><td>요약 문장</td><td>가족에게 그대로 보낼 수 있는 짧은 글로 복사됩니다.</td></tr>
+  </table>
+
+  <h2>2. 시작하기</h2>
+  <p>회원가입도, 앱 설치도 필요 없습니다. 웹브라우저에서 주소를 열면 바로 씁니다.</p>
+  <dl class="kv">
+    <dt>서비스 주소</dt><dd><code>https://hadangs516.github.io/chaenggim/</code></dd>
+    <dt>지원 환경</dt><dd>PC 크롬·엣지·사파리, 휴대폰 브라우저(안드로이드·아이폰)</dd>
+    <dt>필요한 것</dt><dd>정리할 공지 글(복사한 텍스트)</dd>
+  </dl>
+
+  <h2>3. 세 번 누르면 끝</h2>
+  <ol class="steps">
+    <li><b>공지를 붙여넣습니다.</b> 왼쪽 입력칸에 가정통신문이나 공지 글을 그대로 붙여넣습니다. 여러 개를 한 번에 넣어도 됩니다.</li>
+    <li><b>‘챙길 것 뽑기’를 누릅니다.</b> 처음 한 번은 ‘전송 전 확인’ 창이 뜹니다. AI로 보낼 내용을 보여 주고, 이름·주소 같은 개인정보가 남아 있지 않은지 확인하는 절차입니다. 확인란을 체크하고 <b>전송하고 분석</b>을 누르면 몇 초 뒤 오른쪽에 결과가 나옵니다.</li>
+    <li><b>체크하고 캘린더에 넣습니다.</b> 끝난 일은 체크로 지우고, ‘캘린더 파일 받기’로 휴대폰 캘린더에 일정을 넣습니다.</li>
+  </ol>
+
+  <figure>
+    <img src="assets/shot-main.png" alt="챙김 첫 화면: 왼쪽 입력칸과 오른쪽 결과칸">
+    <figcaption>첫 화면. 왼쪽에 공지를 붙여넣고 오른쪽에서 결과를 확인합니다. 예시 버튼으로 바로 체험할 수 있습니다.</figcaption>
+  </figure>
+
+  <h2>4. 결과 읽는 법</h2>
+  <figure>
+    <img src="assets/shot-result.png" alt="분석 결과 화면">
+    <figcaption>분석 결과. 마감 → 일정 → 준비물 → 참고 순서로 정리됩니다.</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:150px">표시</th><th>뜻</th></tr>
+    <tr><td>제출 / 일정 / 준비물 / 비용 / 안내</td><td>항목의 성격입니다. 준비물은 따로 모여 한 번에 체크할 수 있습니다.</td></tr>
+    <tr><td>D-3, D-DAY</td><td>오늘을 기준으로 남은 날입니다. 3일 이내는 붉게, 일주일 이내는 주황으로 표시됩니다.</td></tr>
+    <tr><td>원문 보기</td><td>AI가 그 항목을 뽑을 때 근거로 삼은 문장을 그대로 보여줍니다.</td></tr>
+    <tr><td>원문 일치 n/n</td><td>근거 문장이 실제 공지 원문에 있는 비율입니다. 낮으면 결과를 의심하고 원문을 확인하세요.</td></tr>
+    <tr><td>확인해 주세요 / 확인 필요</td><td>날짜·요일이 서로 맞지 않거나, 원문에서 근거를 찾지 못한 항목입니다. 노란 카드로 표시되고, 캘린더로 내보낼 때 그 항목을 뺄지 한 번 더 물어봅니다.</td></tr>
+  </table>
+
+  <div class="note">
+    <b>왜 ‘원문 보기’가 있나요?</b> AI는 가끔 없는 날짜를 만들거나 문장을 요약하다 틀립니다. 챙김은 모든 항목에 근거 문장을 붙이고,
+    프로그램이 그 문장이 원문에 실제로 있는지 다시 대조합니다. 숫자와 날짜는 AI만 믿지 말고 원문으로 확인할 수 있게 만든 장치입니다.
+  </div>
+
+  <h2>5. 캘린더에 넣기</h2>
+  <h3>휴대폰 기본 캘린더</h3>
+  <ol>
+    <li>결과 화면에서 <b>캘린더 파일 받기</b>를 누르면 <code>챙김_20261201.ics</code> 파일이 내려받아집니다.</li>
+    <li>파일을 열고 ‘추가’를 누르면 일정이 등록됩니다. 마감 항목은 하루 전 알림이 함께 들어갑니다.</li>
+  </ol>
+  <h3>구글 캘린더</h3>
+  <p><b>첫 일정 구글 캘린더에 추가</b>를 누르면 가장 급한 일정이 구글 캘린더 입력 화면으로 열립니다.</p>
+
+  <h2>6. 설정</h2>
+  <table>
+    <tr><th style="width:150px">항목</th><th>설명</th></tr>
+    <tr><td>전송 전 개인정보 가리기</td><td>기본으로 켜져 있습니다. 분석을 위해 글을 보내기 전에 휴대폰 번호·주민등록번호 형태를 ○○로 바꾸고, <b>몇 건을 가렸는지 버튼 옆에 숫자로 보여 줍니다.</b> 이름·주소·계좌번호는 자동으로 가리지 못하므로 전송 전 확인 창에서 한 번 더 확인해 주세요.</td></tr>
+    <tr><td>분석 엔진</td><td>기본은 무료 AI입니다. 무료 AI가 붐빌 때는 <b>규칙 기반만</b>으로 바꾸면 외부 전송 없이 브라우저 안에서 정리합니다. OpenAI 키가 있으면 설정에서 넣어 쓸 수 있습니다(키는 탭을 닫으면 지워집니다).</td></tr>
+  </table>
+
+  <h2>7. 자주 묻는 질문</h2>
+  <h3>결과가 이상하게 나왔어요.</h3>
+  <p>공지에 날짜가 여러 개 섞여 있거나 “추후 안내”처럼 마감이 정해지지 않은 경우입니다. ‘확인해 주세요’에 표시되니 원문을 보고 고치면 됩니다. AI가 계속 이상하면 설정에서 규칙 기반으로 바꿔 보세요.</p>
+  <h3>공지 사진밖에 없어요.</h3>
+  <p>지금은 글자를 복사해 붙여넣는 방식만 지원합니다. 휴대폰에서 사진을 열어 글자를 길게 눌러 복사한 뒤 붙여넣으면 됩니다.</p>
+  <h3>입력한 공지가 저장되나요?</h3>
+  <p>챙김에는 저장 서버가 없고, 브라우저에도 공지 본문을 저장하지 않습니다. 다만 분석을 위해 공지 본문은 AI 서비스로 전송됩니다. 무료 AI는 공개 중계 서비스(Pollinations)를 거쳐 OpenAI 모델로, 내 키를 넣은 경우에는 OpenAI로 바로 전송됩니다. 규칙 기반 모드는 전송이 없습니다. 체크 표시만 이 브라우저(localStorage)에 남습니다.</p>
+  <h3>인터넷이 끊기면요?</h3>
+  <p>AI 분석은 인터넷이 필요합니다. 대신 규칙 기반 분석은 브라우저 안에서만 돌아가므로, 오프라인에서도 날짜·제출 항목을 대략 뽑아낼 수 있습니다.</p>
+
+  <h2>8. 어떻게 만들었나</h2>
+  <ul>
+    <li>화면과 로직: HTML·CSS·JavaScript(프레임워크 없음). GitHub Pages에 올린 정적 사이트라 서버가 없습니다.</li>
+    <li>AI: 생성형 AI(OpenAI 계열 모델)에 ‘추출 스키마’를 정해 JSON으로만 답하게 하고, 원문 근거를 함께 남기도록 지시했습니다.</li>
+    <li>검증: 뽑힌 근거 문장을 프로그램이 원문과 다시 대조하고, 날짜 표현을 규칙 엔진으로 한 번 더 계산해 요일이 어긋나면 표시합니다.</li>
+    <li>대비: AI가 응답하지 않거나 한도에 걸리면 8초 뒤 한 번 더 시도하고, 그래도 안 되면 규칙 기반 분석으로 자동 전환해 빈 화면이 뜨지 않게 했습니다.</li>
+    <li>시험: 표·범위 형식, 모호한 일정, 긴 축제 공지를 포함한 시험 공지 6종 38항목에서 근거 문장이 모두 원문과 일치했습니다(2026-12-01 기준).</li>
+  </ul>
+
+  <footer>
+    챙김 · 2026 세종사이버대학교 AI학과 「일상의 편리를 위한 AI서비스개발 공모전」 출품작<br>
+    소스 코드 https://github.com/hadangs516/chaenggim · 문의 hadangs516@gmail.com
+  </footer>
+</div>
+</body>
+</html>

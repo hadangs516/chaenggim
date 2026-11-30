@@ -103,11 +103,12 @@ function dateWarnings(item, source, refISO) {
   const warn = [];
   const dt = ddayFrom(item.date, refISO);
   if (item.date && dt !== null && dt < -1) warn.push(`이미 지난 날짜로 보입니다 (${item.date})`);
-  if (item.date_text) {
-    const w = item.date_text.match(/\(([일월화수목금토])\)|([일월화수목금토])요일/);
+  const dateText = item.dateText || item.date_text;
+  if (dateText) {
+    const w = dateText.match(/\(([일월화수목금토])\)|([일월화수목금토])요일/);
     const wd = w ? (w[1] || w[2]) : null;
     if (wd && item.date && weekdayOf(item.date) !== wd) {
-      warn.push(`원문은 ${wd}요일인데 계산된 날짜는 ${weekdayOf(item.date)}요일입니다`);
+      warn.push(`원문은 ${wd}요일인데 계산된 날짜(${item.date})는 ${weekdayOf(item.date)}요일입니다`);
     }
   }
   return warn;
@@ -129,11 +130,41 @@ function cleanTitle(t, fallback) {
   return s.length > 30 ? s.slice(0, 28).trim() + '…' : s;
 }
 
+/** 괄호를 안쪽부터 반복해서 걷어낸다 (중첩 괄호 대응) */
+function stripParens(s) {
+  let prev;
+  let out = s;
+  do { prev = out; out = out.replace(/\([^()]*\)/g, ' '); } while (out !== prev);
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** 규칙 모드용 제목: 괄호·불릿·꼬리 조사 정리, '라벨: 내용' 형태를 사람이 읽는 말로 */
+function ruleTitle(line) {
+  let s = stripParens(String(line).replace(/^[-–·•▶◾\d.\s]+/, ''))
+    .replace(/(까지|까지는|부터|이내)\s*$/, '')
+    .replace(/[.。]\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const m = s.match(/^(제출|준비물|지참|참가비|수강료|납부|일시|복장|기타|문의|장소|대상|범위)\s*[:：]\s*(.+)$/);
+  if (m) {
+    const label = m[1];
+    const body = m[2].replace(/(까지|이내)\s*$/, '').trim();
+    if (/참가비|수강료|납부/.test(label)) s = `${label} 납부`;
+    else if (label === '일시' || label === '장소' || label === '대상') s = body;
+    else if (label === '제출') s = `${body} 제출`;
+    else s = body;
+  }
+  if (s.length > 26) {
+    s = s.slice(0, 24).replace(/[,·\s]\S*$/, '').trim() + '…';
+  }
+  return s;
+}
+
 /** AI 원본 JSON → 표준 결과 */
 export function normalizeAI(raw, source, refISO) {
   const items = [];
   const warnings = [];
-  const needsCheck = Array.isArray(raw?.needs_check) ? raw.needs_check.filter(Boolean).map(String) : [];
+  const modelChecks = Array.isArray(raw?.needs_check) ? raw.needs_check.filter(Boolean).map(String) : [];
   const list = Array.isArray(raw?.items) ? raw.items : [];
 
   for (const it of list) {
@@ -177,7 +208,15 @@ export function normalizeAI(raw, source, refISO) {
   return finalize({
     summary: String(raw?.summary || '').trim(),
     items,
-    needsCheck: [...new Set([...needsCheck, ...warnings])]
+    // 요일/달력 지적은 이 프로그램이 직접 검증한 결과를 믿는다(모델이 없는 오류를 만들 때가 있다)
+    needsCheck: [...new Set([
+      ...modelChecks.filter((n) => {
+        if (n.length < 3 || n.length > 200) return false;
+        if (/요일|달력/.test(n) && warnings.length === 0) return false;
+        return true;
+      }),
+      ...warnings
+    ])]
   }, source, refISO, 'ai');
 }
 
@@ -222,7 +261,7 @@ export function ruleExtract(source, refISO) {
     }
 
     items.push({
-      title: cleanTitle(strip.replace(/\(.*?\)/g, '').replace(/^[\d.]+\s*/, ''), strip),
+      title: cleanTitle(ruleTitle(raw), ruleTitle(raw)),
       kind, date, dateText: null, time, deadline, where: null, amount, evidence: raw, source: null,
       verify: verifyEvidence(raw, source), warnings: []
     });

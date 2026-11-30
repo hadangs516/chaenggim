@@ -1,0 +1,1666 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>챙김 — 공지에서 챙길 것만 뽑아주는 AI</title>
+<meta name="description" content="학교·학원 공지를 붙여넣으면 마감·제출물·준비물·금액만 뽑아 체크리스트와 캘린더 파일로 만들어 주는 웹 서비스입니다.">
+<meta property="og:title" content="챙김 — 공지에서 챙길 것만 뽑아주는 AI">
+<meta property="og:description" content="공지 붙여넣으면, 챙길 것만 남습니다. 마감·준비물·제출물을 체크리스트와 캘린더로.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --ink:#17181a;
+  --ink-2:#494d55;
+  --ink-3:#7b818a;
+  --paper:#f7f5ef;
+  --paper-2:#efeade;
+  --card:#ffffff;
+  --line:#e2ddd1;
+  --line-soft:#eeeae1;
+  --accent:#c8402f;
+  --accent-ink:#9c2f22;
+  --accent-soft:#fbece8;
+  --green:#1d6b57;
+  --green-soft:#e8f2ee;
+  --amber:#a26410;
+  --amber-soft:#fbf1dd;
+  --radius:16px;
+  --shadow:0 1px 0 rgba(23,24,26,.04), 0 18px 40px -28px rgba(23,24,26,.45);
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--paper);
+  background-image:radial-gradient(rgba(23,24,26,.045) 1px, transparent 1px);
+  background-size:22px 22px;
+  line-height:1.65;
+  font-size:16px;
+  word-break:keep-all;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 24px}
+.skip-link{position:absolute;left:-9999px}
+.skip-link:focus{left:16px;top:12px;background:#fff;padding:8px 14px;border-radius:8px;z-index:100}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:40;backdrop-filter:saturate(180%) blur(12px);background:rgba(247,245,239,.86);border-bottom:1px solid var(--line-soft)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent-ink)}
+.brand-text{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand-text.small{font-size:15px}
+.site-nav{display:flex;align-items:center;gap:22px;font-size:14.5px}
+.site-nav a{text-decoration:none;color:var(--ink-2)}
+.site-nav a:hover{color:var(--ink)}
+.nav-btn{background:none;border:0;padding:0;cursor:pointer;color:var(--ink-2);font-size:14.5px}
+.nav-btn:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding:64px 24px 32px;max-width:900px}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:999px}
+.hero h1{margin:18px 0 16px;font-size:clamp(32px,5.4vw,56px);line-height:1.16;letter-spacing:-.035em;font-weight:800}
+.hero h1 em{font-style:normal;position:relative;color:var(--accent);white-space:nowrap}
+.hero h1 em::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:9px;background:rgba(200,64,47,.16);z-index:-1;border-radius:3px}
+.lede{font-size:clamp(15.5px,1.9vw,18px);color:var(--ink-2);max-width:620px}
+.lede strong{color:var(--ink);font-weight:700}
+
+/* 분석 후에는 머리말을 줄여 결과에 시선을 둔다 */
+body.has-result .hero{padding:26px 24px 14px}
+body.has-result .hero h1{font-size:clamp(22px,2.6vw,30px);margin:0 0 0;line-height:1.25}
+body.has-result .hero h1 br{display:none}
+body.has-result .eyebrow,body.has-result .lede{display:none}
+
+/* board */
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:22px;align-items:start;padding-bottom:40px}
+@media (max-width:900px){.board{grid-template-columns:1fr}}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px}
+.panel-title{font-weight:700;font-size:14px;letter-spacing:.01em;color:var(--ink)}
+.counter{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+.notice-input{
+  display:block;width:100%;min-height:268px;max-height:52vh;resize:vertical;
+  padding:6px 20px 12px;border:0;outline:0;background:transparent;
+  font-family:var(--font);font-size:15px;line-height:1.75;color:var(--ink);
+}
+.notice-input::placeholder{color:#a8a49a}
+
+.input-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid var(--line-soft);flex-wrap:wrap}
+.samples{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.samples-label{font-size:12px;color:var(--ink-3);margin-right:2px}
+.chip{border:1px solid var(--line);background:#fdfcfa;border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--ink-2);cursor:pointer;transition:.15s}
+.chip:hover{border-color:#cdc6b6;background:#fff;color:var(--ink)}
+.link-btn{background:none;border:0;padding:2px 0;font-size:12.5px;color:var(--ink-3);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link-btn:hover{color:var(--ink)}
+
+.input-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-top:1px solid var(--line-soft);background:#fdfcf9;flex-wrap:wrap}
+.switch{display:flex;align-items:flex-start;gap:9px;cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch-box{flex:0 0 auto;width:34px;height:20px;border-radius:999px;background:#d8d3c6;position:relative;transition:.18s;margin-top:2px}
+.switch-box::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked + .switch-box{background:var(--green)}
+.switch input:checked + .switch-box::after{transform:translateX(14px)}
+.switch input:focus-visible + .switch-box{outline:2px solid var(--ink);outline-offset:2px}
+.switch-text{font-size:13px;color:var(--ink-2);line-height:1.4}
+.switch-text small{display:block;font-size:11.5px;color:var(--ink-3)}
+
+.primary-btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--ink);color:#fff;border:0;border-radius:11px;padding:13px 22px;
+  font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #000;transition:transform .08s,box-shadow .08s;
+}
+.primary-btn:hover{background:#26282c}
+.primary-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.primary-btn[disabled]{opacity:.55;cursor:progress}
+.primary-btn .btn-spinner{display:none;width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.primary-btn.is-loading .btn-spinner{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.input-note{padding:0 20px 16px;font-size:11.5px;color:var(--ink-3);line-height:1.6;background:#fdfcf9;margin:0}
+
+/* result panel */
+.panel-result{min-height:470px;position:relative}
+.empty{padding:64px 28px;text-align:center}
+.empty-art{position:relative;height:104px;margin:0 auto 22px;width:160px}
+.paper{position:absolute;width:96px;height:112px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 20px -16px rgba(0,0,0,.5)}
+.paper.p1{left:8px;top:8px;transform:rotate(-9deg);background:#f3efe4}
+.paper.p2{right:8px;top:4px;transform:rotate(7deg);background:#f7f3ea}
+.paper.p3{left:32px;top:0;display:flex;flex-direction:column;gap:9px;padding:22px 16px}
+.paper.p3 span{display:block;height:7px;border-radius:3px;background:#e6e0d2}
+.paper.p3 span:nth-child(2){width:78%;background:var(--accent);opacity:.5}
+.paper.p3 span:nth-child(3){width:56%}
+.empty-title{font-weight:700;font-size:16px}
+.empty-text{font-size:13.5px;color:var(--ink-3);margin-top:6px}
+
+.loading{padding:52px 28px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:320px;margin-inline:auto}
+.steps li{font-size:14px;color:var(--ink-3);padding-left:30px;position:relative;transition:.2s}
+.steps li::before{content:'';position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink-3);animation:spin .9s linear infinite}
+.steps li.done{color:var(--ink)}
+.steps li.done::before{content:'✓';border:0;background:var(--green);color:#fff;font-size:11px;display:grid;place-items:center;animation:none;font-weight:700}
+.steps li.wait::before{animation:none;border-color:var(--line)}
+
+/* result body */
+.result{padding:20px 20px 24px}
+.result-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+.result-summary{font-size:15px;font-weight:600;line-height:1.55}
+.result-meta{font-size:11.5px;color:var(--ink-3);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.01em}
+.badge-ai{background:var(--green-soft);color:var(--green)}
+.badge-rules{background:var(--amber-soft);color:var(--amber)}
+.dday-hero{flex:0 0 auto;text-align:center;background:var(--accent-soft);border:1px solid #f2d5cf;border-radius:12px;padding:8px 13px;min-width:74px}
+.dday-hero b{display:block;font-size:21px;line-height:1.1;color:var(--accent);font-weight:800;letter-spacing:-.02em}
+.dday-hero span{font-size:10.5px;color:var(--accent-ink)}
+
+.section-h{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--ink-3)}
+.section-h .line{flex:1;height:1px;background:var(--line-soft)}
+
+.item{
+  display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;
+  padding:13px 14px;border:1px solid var(--line-soft);border-radius:12px;background:#fff;margin-bottom:8px;transition:.15s;
+}
+.item:hover{border-color:#d9d3c4}
+.item.checked{background:#faf9f5}
+.item.checked .item-title{text-decoration:line-through;color:var(--ink-3)}
+.check-wrap{position:relative;padding-top:2px}
+.check-wrap input{position:absolute;opacity:0;width:22px;height:22px;cursor:pointer}
+.check-box{display:grid;place-items:center;width:22px;height:22px;border:2px solid #cfc9ba;border-radius:7px;background:#fff;transition:.15s}
+.check-wrap input:checked + .check-box{background:var(--green);border-color:var(--green)}
+.check-wrap input:checked + .check-box::after{content:'✓';color:#fff;font-size:13px;font-weight:800}
+.check-wrap input:focus-visible + .check-box{outline:2px solid var(--ink);outline-offset:2px}
+
+.item-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.item-title{font-weight:700;font-size:14.5px;line-height:1.45}
+.kind{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;letter-spacing:.02em;white-space:nowrap}
+.kind-제출{background:#eef0fb;color:#4148a8}
+.kind-일정{background:#eaf3ef;color:var(--green)}
+.kind-준비물{background:#fdf3e3;color:#9a6a15}
+.kind-비용{background:#fbeceb;color:#b23c2c}
+.kind-안내{background:#f1f0eb;color:#6b6a63}
+
+.item-sub{display:flex;gap:12px;flex-wrap:wrap;margin-top:5px;font-size:12.5px;color:var(--ink-2);align-items:center}
+.item-sub .date{font-variant-numeric:tabular-nums}
+.item-sub .amount{font-weight:700;color:var(--accent-ink)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill-urgent{background:var(--accent-soft);color:var(--accent-ink)}
+.pill-soon{background:var(--amber-soft);color:var(--amber)}
+.pill-normal{background:#f1f0eb;color:#6b6a63}
+.pill-late{background:#eee;color:#8a8a8a;text-decoration:line-through}
+
+.evidence{margin-top:7px}
+.evidence summary{font-size:11.5px;color:var(--ink-3);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px}
+.evidence summary::-webkit-details-marker{display:none}
+.evidence summary::before{content:'원문 보기';border-bottom:1px dotted #bcb6a8}
+.evidence[open] summary::before{content:'원문 접기'}
+.evidence blockquote{margin:7px 0 0;padding:9px 12px;background:#faf8f3;border-left:3px solid var(--line);font-size:12.5px;color:var(--ink-2);border-radius:0 8px 8px 0;white-space:pre-wrap}
+.verify{font-size:10.5px;padding:2px 7px;border-radius:5px;font-weight:700}
+.verify-ok{background:var(--green-soft);color:var(--green)}
+.verify-warn{background:var(--amber-soft);color:var(--amber)}
+.risk-badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;background:#fff3d6;color:#8a5a08;border:1px solid #f0d9a8}
+.item-warn{border-color:#f0d9a8;background:#fffdf6}
+.item-warn.checked{background:#faf8f0}
+
+.prep-box{border:1px dashed #d8d1c0;background:#fdfbf6;border-radius:12px;padding:13px 15px;margin-bottom:8px}
+.prep-box h4{font-size:12.5px;color:var(--ink-2);margin-bottom:8px}
+.prep-list{display:flex;flex-wrap:wrap;gap:7px}
+.prep{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;user-select:none}
+.prep input{accent-color:var(--green);width:14px;height:14px;margin:0}
+.prep.done{color:var(--ink-3);text-decoration:line-through}
+
+.check-note{background:var(--amber-soft);border:1px solid #f0e0bd;border-radius:12px;padding:12px 14px;font-size:12.5px;color:#7a5310;margin-top:6px}
+.check-note b{display:block;margin-bottom:4px;font-size:12px}
+.check-note ul{margin:0;padding-left:16px}
+
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.action-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.action-btn:hover{border-color:#c9c2b1;background:#fdfcf8}
+.action-btn.strong{background:var(--accent);border-color:var(--accent);color:#fff}
+.action-btn.strong:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.action-btn svg{flex:0 0 auto}
+.result-foot{margin-top:14px;font-size:11.5px;color:var(--ink-3);line-height:1.6}
+
+/* how / about */
+.how{padding:24px 24px 8px}
+.section-title{font-size:clamp(20px,2.6vw,26px);letter-spacing:-.025em;font-weight:800;margin-bottom:18px}
+.how-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:860px){.how-list{grid-template-columns:1fr}}
+.how-list li{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.how-num{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;font-size:13px;font-weight:800;margin-bottom:12px}
+.how-list h3{font-size:15.5px;margin-bottom:6px}
+.how-list p{font-size:13.5px;color:var(--ink-2)}
+
+.about{padding:48px 24px 24px}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+@media (max-width:860px){.about-grid{grid-template-columns:1fr;gap:26px}}
+.about p{font-size:14.5px;color:var(--ink-2);margin-bottom:10px}
+.about b{color:var(--ink)}
+.fact-list{list-style:none;padding:0;display:grid;gap:10px}
+.fact-list li{font-size:13.5px;color:var(--ink-2);padding-left:14px;position:relative}
+.fact-list li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.fact-list b{color:var(--ink)}
+.privacy-note{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.privacy-note h3{font-size:13px;letter-spacing:.03em;color:var(--ink-3);margin-bottom:8px}
+.privacy-note p{font-size:13px;color:var(--ink-2);margin:0}
+
+/* footer */
+.site-footer{margin-top:56px;border-top:1px solid var(--line);background:rgba(255,255,255,.5)}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;padding:26px 24px;flex-wrap:wrap;align-items:flex-start}
+.footer-inner p{font-size:12px;color:var(--ink-3);margin-top:4px}
+.footer-links{display:flex;gap:18px;font-size:12.5px}
+.footer-links a{color:var(--ink-2);text-decoration:none}
+.footer-links a:hover{text-decoration:underline}
+
+/* dialog */
+.dialog{border:0;border-radius:18px;padding:0;box-shadow:0 30px 80px -30px rgba(0,0,0,.5);max-width:420px;width:calc(100% - 32px);background:var(--card)}
+.dialog::backdrop{background:rgba(23,24,26,.42)}
+.dialog-inner{padding:24px}
+.dialog h2{font-size:18px;letter-spacing:-.02em}
+.dialog-desc{font-size:13px;color:var(--ink-3);margin:6px 0 18px}
+.field{border:0;padding:0;margin:0 0 16px}
+.field legend{font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:8px}
+.radio{display:flex;align-items:center;gap:9px;font-size:14px;padding:7px 0;cursor:pointer}
+.radio input{accent-color:var(--ink);width:16px;height:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field label small{font-weight:400;color:var(--ink-3)}
+.field input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-family:var(--font);font-size:14px}
+.hint{font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.dialog-actions{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+.send-preview{max-height:150px;overflow:auto;background:#faf8f3;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap}
+.confirm-check{display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.confirm-check input{accent-color:var(--green);width:16px;height:16px;margin-top:2px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:80;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  .hero{padding:40px 16px 24px}
+  .panel-head{padding:14px 16px 8px}
+  .notice-input{padding:4px 16px 10px;min-height:200px}
+  .input-tools,.input-foot{padding:12px 16px}
+  .input-note{padding:0 16px 14px}
+  .result{padding:16px}
+  .primary-btn{width:100%}
+  .site-nav{gap:14px}
+  .how,.about{padding-left:16px;padding-right:16px}
+}
+
+@media print{
+  .site-header,.hero,.panel-input,.how,.about,.site-footer,.actions,.input-note{display:none !important}
+  .board{display:block}
+  .panel{box-shadow:none;border:0}
+}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23C8402F'/%3E%3Cpath d='M26 52l16 16 32-34' stroke='%23fff' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="챙김 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">챙김</span>
+    </a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="#how">사용법</a>
+      <a href="#about">이런 서비스</a>
+      <button type="button" class="nav-btn" id="settingsToggle" aria-haspopup="dialog">설정</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <p class="eyebrow">학교·학원 공지 정리 AI</p>
+    <h1>공지를 붙여넣으면,<br><em>챙길 것</em>만 남습니다.</h1>
+    <p class="lede">
+      마감, 제출물, 준비물, 금액을 뽑아 <strong>체크리스트</strong>와 <strong>캘린더 알림</strong>으로 바꿔 드립니다.
+      회원가입도 설치도 없이, 지금 이 화면에서 바로.
+    </p>
+  </section>
+
+  <section class="board wrap" aria-label="공지 분석">
+    <!-- 입력 -->
+    <div class="panel panel-input">
+      <div class="panel-head">
+        <label class="panel-title" for="noticeInput">공지 원문</label>
+        <span class="counter" id="charCount">0자</span>
+      </div>
+      <textarea id="noticeInput" class="notice-input" spellcheck="false"
+        placeholder="가정통신문, 카톡 공지, 학원 안내문을 그대로 붙여넣으세요.&#10;&#10;여러 개를 넣어도 됩니다. 빈 줄로 구분하면 공지별로 나눠 읽습니다.&#10;&#10;예) 12월 11일(금) 현장체험학습 참가비 25,000원은 12월 8일(화)까지 담임선생님께 제출, 참가동의서는 12월 7일(월)까지"></textarea>
+
+      <div class="input-tools">
+        <div class="samples" role="group" aria-label="예시 공지">
+          <span class="samples-label">예시</span>
+          <button type="button" class="chip" data-sample="0">현장체험학습</button>
+          <button type="button" class="chip" data-sample="1">학원 12월 안내</button>
+          <button type="button" class="chip" data-sample="2">수행평가·반 공지</button>
+        </div>
+        <button type="button" class="link-btn" id="clearBtn">지우기</button>
+      </div>
+
+      <div class="input-foot">
+        <label class="switch">
+          <input type="checkbox" id="maskToggle" checked>
+          <span class="switch-box" aria-hidden="true"></span>
+          <span class="switch-text">전송 전 개인정보 가리기<small id="piiHint">휴대폰 번호·주민등록번호를 브라우저에서 ○○로 바꾼 뒤 전송합니다</small></span>
+        </label>
+        <button type="button" class="primary-btn" id="analyzeBtn">
+          <span class="btn-label">챙길 것 뽑기</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p class="input-note" id="inputNote">분석에는 무료 AI가 쓰입니다. 입력한 공지는 분석을 위해 AI 서버로 전송되며, 이 브라우저에는 저장되지 않습니다.</p>
+    </div>
+
+    <!-- 결과 -->
+    <div class="panel panel-result" id="resultPanel" aria-live="polite">
+      <div class="empty" id="emptyState">
+        <div class="empty-art" aria-hidden="true">
+          <div class="paper p1"></div>
+          <div class="paper p2"></div>
+          <div class="paper p3"><span></span><span></span><span></span></div>
+        </div>
+        <p class="empty-title">아직 정리한 공지가 없습니다</p>
+        <p class="empty-text">왼쪽에 공지를 붙여넣고 <b>챙길 것 뽑기</b>를 눌러 보세요.<br>마감이 급한 순서대로 정리해 드립니다.</p>
+      </div>
+
+      <div class="loading" id="loadingState" hidden>
+        <ol class="steps" id="stepList">
+          <li data-step="0">공지 문장 나누는 중</li>
+          <li data-step="1">날짜·마감 찾는 중</li>
+          <li data-step="2">원문과 대조하는 중</li>
+          <li data-step="3">체크리스트로 묶는 중</li>
+        </ol>
+      </div>
+
+      <div class="result" id="resultBody" hidden></div>
+    </div>
+  </section>
+
+  <section class="wrap how" id="how">
+    <h2 class="section-title">세 번 누르면 끝</h2>
+    <ol class="how-list">
+      <li>
+        <span class="how-num">1</span>
+        <h3>공지를 그대로 붙여넣기</h3>
+        <p>가정통신문, 카톡으로 온 반 공지, 학원 안내문 모두 됩니다. 여러 개를 한 번에 넣어도 됩니다.</p>
+      </li>
+      <li>
+        <span class="how-num">2</span>
+        <h3>AI가 챙길 것만 뽑기</h3>
+        <p>인사말과 안내 문구는 걷어내고, 마감·제출물·준비물·금액만 날짜와 함께 정리합니다.</p>
+      </li>
+      <li>
+        <span class="how-num">3</span>
+        <h3>체크하고 캘린더에 넣기</h3>
+        <p>체크리스트로 하나씩 지우고, 캘린더 파일을 받아 휴대폰 알림까지 걸어 두세요.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap about" id="about">
+    <div class="about-grid">
+      <div>
+        <h2 class="section-title">왜 만들었나</h2>
+        <p>
+          학교와 학원에서 오는 공지는 하루에도 몇 개씩 쌓입니다. 문제는 <b>중요한 문장이 인사말과 안내 문구 사이에 섞여 있다</b>는 점입니다.
+          “12월 8일까지 담임선생님께” 같은 한 줄을 놓치면 신청이 취소되고, 준비물을 놓치면 아이가 교실에서 혼자가 됩니다.
+        </p>
+        <p>
+          챙김은 공지를 읽고 요약해 주는 데서 멈추지 않습니다. <b>실제로 할 수 있는 형태</b>로 바꿉니다.
+          체크리스트, 마감이 걸린 캘린더 파일(.ics), 휴대폰에 붙여넣을 알림 문구까지.
+        </p>
+      </div>
+      <div>
+        <h2 class="section-title">AI를 어떻게 썼나</h2>
+        <ul class="fact-list">
+          <li><b>추출</b> 생성형 AI가 공지에서 항목을 뽑고, 모든 항목에 <b>원문 근거 문장</b>을 함께 남깁니다.</li>
+          <li><b>검증</b> 근거 문장이 실제 원문에 있는지 프로그램이 다시 대조하고, 날짜 요일이 서로 맞지 않으면 표시합니다.</li>
+          <li><b>계산</b> “다음 주 화요일” 같은 표현은 오늘 날짜를 기준으로 실제 날짜로 바꿉니다.</li>
+          <li><b>대비</b> AI가 응답하지 않으면 규칙 기반 분석으로 넘어가, 빈 화면이 뜨지 않습니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="privacy-note">
+      <h3>개인정보와 데이터 흐름</h3>
+      <p>
+        계정을 만들지 않고, 입력한 공지를 서버에 저장하지 않습니다(챙김에는 서버가 없습니다). 다만 분석 방식에 따라 글이 가는 곳이 다릅니다.
+      </p>
+      <ul class="fact-list" style="margin-top:10px">
+        <li><b>무료 AI</b> 공지 본문이 공개 AI 중계 서비스(Pollinations)를 거쳐 OpenAI 모델로 전송됩니다.</li>
+        <li><b>내 OpenAI 키</b> 브라우저에서 OpenAI로 바로 보냅니다. 키는 탭을 닫으면 지워집니다.</li>
+        <li><b>규칙 기반</b> 외부 전송이 전혀 없습니다(브라우저 안에서만 계산).</li>
+      </ul>
+      <p style="margin-top:10px">
+        전송 전에 휴대폰 번호·주민등록번호 형태를 자동으로 가리며, 가린 건수를 버튼 옆에 보여 줍니다.
+        이름·주소·계좌번호까지 모두 가리지는 못하므로, 민감한 공지는 이름을 지우거나 규칙 기반 모드로 쓰세요.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <span class="brand-text small">챙김</span>
+      <p>2026 세종사이버대학교 AI학과 「일상의 편리를 위한 AI서비스개발 공모전」 출품작</p>
+    </div>
+    <div class="footer-links">
+      <span style="color:var(--ink-3)">사용설명서는 함께 제출한 PDF를 봐 주세요</span>
+      <a href="https://github.com/hadangs516/chaenggim" target="_blank" rel="noopener">소스 코드</a>
+    </div>
+  </div>
+</footer>
+
+<!-- 설정 -->
+<dialog id="settingsDialog" class="dialog" aria-labelledby="settingsTitle">
+  <form method="dialog" class="dialog-inner">
+    <h2 id="settingsTitle">설정</h2>
+    <p class="dialog-desc">기본값은 무료 AI입니다. 무료 AI가 붐빌 때는 내 API 키를 넣어 쓸 수 있습니다.</p>
+
+    <fieldset class="field">
+      <legend>분석 엔진</legend>
+      <label class="radio"><input type="radio" name="engine" value="auto" checked> <span>무료 AI (기본)</span></label>
+      <label class="radio"><input type="radio" name="engine" value="openai"> <span>내 OpenAI 키</span></label>
+      <label class="radio"><input type="radio" name="engine" value="rules"> <span>규칙 기반만 (AI 호출 없음)</span></label>
+    </fieldset>
+
+    <div class="field" id="keyField" hidden>
+      <label for="apiKey">API 키 <small>이 브라우저에만 저장됩니다</small></label>
+      <input type="password" id="apiKey" autocomplete="off" placeholder="sk-...">
+      <p class="hint">키는 OpenAI로만 전송되며 챙김 서버(없음)를 거치지 않습니다.</p>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="link-btn" id="settingsReset">기본값으로</button>
+      <button class="primary-btn" value="close">닫기</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 전송 전 확인 -->
+<dialog id="sendDialog" class="dialog" aria-labelledby="sendTitle">
+  <div class="dialog-inner">
+    <h2 id="sendTitle">전송 전 확인</h2>
+    <p class="dialog-desc">아래 내용이 AI로 전송됩니다. 이름·주소·계좌번호처럼 자동으로 가리지 못하는 정보가 남아 있지 않은지 확인해 주세요.</p>
+    <div class="send-preview" id="sendPreview"></div>
+    <label class="confirm-check"><input type="checkbox" id="sendConfirm"> <span>가려지지 않은 개인정보가 없는지 확인했습니다</span></label>
+    <div class="dialog-actions">
+      <button type="button" class="link-btn" id="sendRules">규칙 기반으로 분석 (전송 없음)</button>
+      <button type="button" class="primary-btn" id="sendGo">전송하고 분석</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== js/extract.js ===== */
+// extract.js — AI 결과 정규화 + 검증 + 규칙 기반 대체 분석
+// AI가 뽑은 값을 그대로 보여주지 않고, 날짜 해석·원문 대조·요일 검증을 거친다.
+
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+const KIND_SET = new Set(['제출', '일정', '준비물', '비용', '안내']);
+
+const pad = (n) => String(n).padStart(2, '0');
+const toISO = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+const isValidISO = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+const weekdayOf = (iso) => WEEK[new Date(iso + 'T00:00:00').getDay()];
+const formatKDate = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${m}월 ${d}일(${weekdayOf(iso)})`;
+};
+const todayISO = (d = new Date()) => toISO(d.getFullYear(), d.getMonth() + 1, d.getDate());
+
+function ddayFrom(iso, refISO) {
+  const a = Date.parse(iso + 'T00:00:00');
+  const b = Date.parse(refISO + 'T00:00:00');
+  if (Number.isNaN(a) || Number.isNaN(b)) return null;
+  return Math.round((a - b) / 86400000);
+}
+
+/** 주어진 연/월/일 중 기준일과 가장 가까운 '다음' 날짜를 고른다 (연도 생략 대응) */
+function resolveMonthDay(month, day, refISO) {
+  const ref = new Date(refISO + 'T00:00:00');
+  const refY = ref.getFullYear();
+  const candidates = [refY - 1, refY, refY + 1].map((y) => ({ y, iso: toISO(y, month, day) }))
+    .filter((c) => {
+      const dt = new Date(c.iso + 'T00:00:00');
+      return dt.getMonth() + 1 === month && dt.getDate() === day; // 2월 30일 같은 값 제거
+    });
+  if (!candidates.length) return null;
+  const refTime = ref.getTime();
+  const future = candidates.filter((c) => Date.parse(c.iso + 'T00:00:00') >= refTime - 86400000 * 3);
+  const pick = future.length ? future[0] : candidates[candidates.length - 1];
+  return pick.iso;
+}
+
+/** 한국어 날짜 표현 → YYYY-MM-DD (실패 시 null) */
+function parseKoreanDate(text, refISO) {
+  if (!text) return null;
+  const s = String(text);
+
+  // 2026-12-11 / 2026.12.11 / 2026년 12월 11일
+  let m = s.match(/(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/);
+  if (m) {
+    const iso = toISO(+m[1], +m[2], +m[3]);
+    if (isValidISO(iso)) return iso;
+  }
+  // 12월 11일
+  m = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+  if (m) return resolveMonthDay(+m[1], +m[2], refISO);
+  // 12/11, 12.11 (요일 표기 있으면 더 신뢰)
+  m = s.match(/(?<!\d)(\d{1,2})\s*[\/.]\s*(\d{1,2})(?!\d)/);
+  if (m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) return resolveMonthDay(+m[1], +m[2], refISO);
+
+  // 상대 표현
+  const ref = new Date(refISO + 'T00:00:00');
+  const addDays = (n) => { const d = new Date(ref); d.setDate(d.getDate() + n); return todayISO(d); };
+  if (/오늘/.test(s)) return refISO;
+  if (/내일/.test(s)) return addDays(1);
+  if (/모레/.test(s)) return addDays(2);
+
+  const wdMatch = s.match(/(이번|다음|담|이번\s*주|다음\s*주)\s*주?\s*([일월화수목금토])요일/);
+  if (wdMatch) {
+    const target = WEEK.indexOf(wdMatch[2]);
+    const cur = ref.getDay();
+    const base = /다음/.test(wdMatch[1]) ? 7 : 0;
+    let diff = (target - cur + 7) % 7;
+    if (base === 0 && diff === 0 && /이번/.test(wdMatch[1])) diff = 0;
+    return addDays(base + (diff === 0 && base === 0 && /다음/.test(wdMatch[1]) ? 7 : diff));
+  }
+  const bare = s.match(/([일월화수목금토])요일/);
+  if (bare) {
+    const target = WEEK.indexOf(bare[1]);
+    const diff = (target - ref.getDay() + 7) % 7;
+    return addDays(diff);
+  };
+  return null;
+}
+
+const norm = (s) => String(s || '').replace(/[\s\u00a0·•\-–—>▶◾▪◦~`'"“”‘’(),，.。:;!?\[\]{}]/g, '').toLowerCase();
+
+/** 근거 문장이 원문에 실제로 있는지 확인 */
+function verifyEvidence(evidence, source) {
+  const ev = norm(evidence);
+  const src = norm(source);
+  if (!ev) return { level: 'none', label: '근거 없음' };
+  if (ev.length < 6) return { level: 'partial', label: '근거 짧음' };
+  if (src.includes(ev)) return { level: 'exact', label: '원문 일치' };
+  // 어절 단위 겹침
+  const tokens = String(evidence).split(/\s+/).filter((t) => t.length > 1);
+  if (!tokens.length) return { level: 'none', label: '근거 없음' };
+  const hit = tokens.filter((t) => src.includes(norm(t))).length;
+  const ratio = hit / tokens.length;
+  if (ratio >= 0.6) return { level: 'partial', label: '일부 일치' };
+  return { level: 'none', label: '원문에 없음' };
+}
+
+/** 문맥상 위험한 추측(존재하지 않는 날짜, 지난 날짜)을 표시 */
+function dateWarnings(item, source, refISO) {
+  const warn = [];
+  const dt = ddayFrom(item.date, refISO);
+  if (item.date && dt !== null && dt < -1) warn.push(`이미 지난 날짜로 보입니다 (${item.date})`);
+  const dateText = item.dateText || item.date_text;
+  if (dateText) {
+    const w = dateText.match(/\(([일월화수목금토])\)|([일월화수목금토])요일/);
+    const wd = w ? (w[1] || w[2]) : null;
+    if (wd && item.date && weekdayOf(item.date) !== wd) {
+      warn.push(`원문은 ${wd}요일인데 계산된 날짜(${item.date})는 ${weekdayOf(item.date)}요일입니다`);
+    }
+  }
+  return warn;
+}
+
+function pickKind(k) {
+  const v = String(k || '').trim();
+  if (KIND_SET.has(v)) return v;
+  if (/준비|지참|가져/.test(v)) return '준비물';
+  if (/제출|서류|신청/.test(v)) return '제출';
+  if (/비용|금액|납부/.test(v)) return '비용';
+  if (/일정|행사|시험/.test(v)) return '일정';
+  return '안내';
+}
+
+function cleanTitle(t, fallback) {
+  let s = String(t || '').replace(/^[-–·•▶◾\s]+/, '').replace(/\s+/g, ' ').trim();
+  if (!s) s = fallback || '확인할 일';
+  return s.length > 30 ? s.slice(0, 28).trim() + '…' : s;
+}
+
+/** 괄호를 안쪽부터 반복해서 걷어낸다 (중첩 괄호 대응) */
+function stripParens(s) {
+  let prev;
+  let out = s;
+  do { prev = out; out = out.replace(/\([^()]*\)/g, ' '); } while (out !== prev);
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** 규칙 모드용 제목: 괄호·불릿·꼬리 조사 정리, '라벨: 내용' 형태를 사람이 읽는 말로 */
+function ruleTitle(line) {
+  let s = stripParens(String(line).replace(/^[-–·•▶◾\d.\s]+/, ''))
+    .replace(/(까지|까지는|부터|이내)\s*$/, '')
+    .replace(/[.。]\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const m = s.match(/^(제출|준비물|지참|참가비|수강료|납부|일시|복장|기타|문의|장소|대상|범위)\s*[:：]\s*(.+)$/);
+  if (m) {
+    const label = m[1];
+    const body = m[2].replace(/(까지|이내)\s*$/, '').trim();
+    if (/참가비|수강료|납부/.test(label)) s = `${label} 납부`;
+    else if (label === '일시' || label === '장소' || label === '대상') s = body;
+    else if (label === '제출') s = `${body} 제출`;
+    else s = body;
+  }
+  if (s.length > 26) {
+    s = s.slice(0, 24).replace(/[,·\s]\S*$/, '').trim() + '…';
+  }
+  return s;
+}
+
+/** AI 원본 JSON → 표준 결과 */
+function normalizeAI(raw, source, refISO) {
+  const items = [];
+  const warnings = [];
+  const modelChecks = Array.isArray(raw?.needs_check) ? raw.needs_check.filter(Boolean).map(String) : [];
+  const list = Array.isArray(raw?.items) ? raw.items : [];
+
+  for (const it of list) {
+    const kind = pickKind(it?.kind);
+    let date = isValidISO(it?.date) ? it.date : null;
+    const dateText = it?.date_text ? String(it.date_text) : null;
+    if (!date && dateText) date = parseKoreanDate(dateText, refISO);
+    if (!date && it?.evidence) date = parseKoreanDate(it.evidence, refISO);
+
+    let deadline = isValidISO(it?.deadline) ? it.deadline : null;
+    if (!deadline && (kind === '제출' || kind === '비용') && date && /까지|마감|제출|납부|신청/.test(`${it?.evidence || ''}${dateText || ''}`)) {
+      deadline = date;
+    }
+
+    const evidence = String(it?.evidence || '').trim();
+    const ver = verifyEvidence(evidence, source);
+
+    const item = {
+      title: cleanTitle(it?.title, evidence.slice(0, 24)),
+      kind,
+      date,
+      dateText,
+      time: /^\d{2}:\d{2}$/.test(String(it?.time || '')) ? it.time : null,
+      deadline,
+      where: it?.where ? String(it.where).trim() : null,
+      amount: it?.amount ? String(it.amount).trim() : null,
+      evidence,
+      source: it?.source ? String(it.source).trim() : null,
+      verify: ver
+    };
+
+    const warns = dateWarnings(item, source, refISO);
+    item.warnings = warns;
+    warnings.push(...warns);
+    if (ver.level === 'none' && evidence) {
+      warnings.push(`원문에서 근거 문장을 찾지 못했습니다: "${evidence.slice(0, 20)}…"`);
+    }
+    items.push(item);
+  }
+
+  return finalize({
+    summary: String(raw?.summary || '').trim(),
+    items,
+    // 요일/달력 지적은 이 프로그램이 직접 검증한 결과를 믿는다(모델이 없는 오류를 만들 때가 있다)
+    needsCheck: [...new Set([
+      ...modelChecks.filter((n) => {
+        if (n.length < 3 || n.length > 200) return false;
+        if (/요일|달력/.test(n) && warnings.length === 0) return false;
+        return true;
+      }),
+      ...warnings
+    ])]
+  }, source, refISO, 'ai');
+}
+
+const GREETING = /^(안녕하세요|안녕하십니까|반갑습니다|감사합니다|수고하|문의\s*[:：]|붙임|끝\.|이상입니다|학부모님|수강생 여러분)/;
+
+/** 규칙 기반 분석 (AI 불통 시 대체) */
+function ruleExtract(source, refISO) {
+  const lines = String(source).split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const items = [];
+  const needsCheck = [];
+  let summary = '';
+
+  for (const raw of lines) {
+    if (GREETING.test(raw)) continue;
+    if (raw.length < 4) continue;
+
+    const isItem = /(까지|까지는|월\s*\d{1,2}\s*일|\d{1,2}\s*[\/.]\s*\d{1,2}|요일|\d{1,2}:\d{2}|원\b|제출|준비물|지참|납부|신청|회신|반납|실시|예정|마감)/.test(raw);
+    if (!isItem) { if (!summary) summary = raw; continue; }
+
+    let kind = '일정';
+    if (/준비물|지참|가져/.test(raw)) kind = '준비물';
+    else if (/제출|동의서|신청서|회신|반납|서류/.test(raw)) kind = '제출';
+    else if (/\d[\d,]*\s*원/.test(raw) || /납부|입금|수강료|참가비/.test(raw)) kind = '비용';
+
+    const date = parseKoreanDate(raw, refISO);
+    const deadline = /까지/.test(raw) ? date : null;
+    const amount = (raw.match(/\d[\d,]{2,}\s*원/) || [null])[0];
+    const time = (raw.match(/(\d{1,2}:\d{2})/) || [null])[1];
+
+    const strip = raw.replace(/^[-–·•▶◾\d.\s]+/, '');
+    if (kind === '준비물' && /준비물|지참/.test(raw)) {
+      const body = raw.split(/[:：]/).slice(1).join(':');
+      const parts = body.split(/[,·]/).map((s) => s.trim()).filter((s) => s.length > 0 && s.length < 20);
+      if (parts.length > 1) {
+        parts.forEach((p) => items.push({
+          title: cleanTitle(p), kind: '준비물', date, dateText: null, time: null, deadline: null,
+          where: null, amount: null, evidence: raw, source: null,
+          verify: verifyEvidence(raw, source), warnings: []
+        }));
+        continue;
+      }
+    }
+
+    items.push({
+      title: cleanTitle(ruleTitle(raw), ruleTitle(raw)),
+      kind, date, dateText: null, time, deadline, where: null, amount, evidence: raw, source: null,
+      verify: verifyEvidence(raw, source), warnings: []
+    });
+  }
+
+  const withDate = items.filter((i) => i.date).length;
+  if (!withDate) needsCheck.push('날짜를 하나도 찾지 못했습니다. 직접 확인해 주세요.');
+  if (!items.length) needsCheck.push('챙길 항목을 찾지 못했습니다. 공지 본문을 조금 더 넣어 주세요.');
+
+  return finalize({
+    summary: summary || (items[0]?.title ?? '공지에서 챙길 것을 정리했습니다.'),
+    items,
+    needsCheck
+  }, source, refISO, 'rules');
+}
+
+/** 정렬·중복 제거·긴급도 계산 */
+function finalize(result, source, refISO, engine) {
+  const seen = new Set();
+  result.items = result.items.filter((it) => {
+    const key = `${it.kind}|${it.title}|${it.date || ''}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  result.items.forEach((it) => {
+    const base = it.deadline || it.date;
+    it.dday = base ? ddayFrom(base, refISO) : null;
+    it.sortKey = base ? Date.parse(base) : Number.MAX_SAFE_INTEGER;
+  });
+  result.items.sort((a, b) => (a.sortKey - b.sortKey) || a.title.localeCompare(b.title));
+
+  const urgent = result.items.filter((i) => typeof i.dday === 'number' && i.dday >= 0).sort((a, b) => a.dday - b.dday)[0];
+  result.topDday = urgent ? urgent.dday : null;
+  result.topItem = urgent || null;
+  result.counts = result.items.reduce((acc, it) => { acc[it.kind] = (acc[it.kind] || 0) + 1; return acc; }, {});
+  result.engine = engine;
+  result.refISO = refISO;
+  result.noticeCount = splitNotices(source).length;
+  return result;
+}
+
+function splitNotices(source) {
+  return String(source).split(/\n\s*\n/).map((s) => s.trim()).filter((s) => s.length > 12);
+}
+
+/** 전화번호·주민등록번호 형태를 가린다 */
+function maskPII(text) {
+  let count = 0;
+  const out = String(text)
+    .replace(/\b01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}\b/g, () => { count++; return '010-○○○○-○○○○'; })
+    .replace(/\b\d{6}[-\s]?[1-4]\d{6}\b/g, () => { count++; return '○○○○○○-○●●●●●●'; });
+  return { text: out, count };
+}
+
+
+/* ===== js/ai.js ===== */
+// ai.js — 생성형 AI 호출 계층
+// 기본 엔진: 무료 공개 엔드포인트(Pollinations, OpenAI 호환 형식)
+// 보조 엔진: 사용자가 넣은 OpenAI 키 (브라우저에서만 사용)
+
+const FREE_ENDPOINT = 'https://text.pollinations.ai/openai';
+const OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
+
+const PROMPT_VERSION = '2026-12-01.2';
+
+const SYSTEM_PROMPT = `너는 한국의 학교·학원 공지문에서 "학생과 학부모가 실제로 챙겨야 할 것"만 구조화해 뽑는 추출기다.
+
+규칙:
+1. 원문에 없는 내용을 만들지 않는다. 추측한 값은 needs_check에 적는다.
+2. 모든 항목에 원문 근거 문장을 그대로(한 글자도 바꾸지 않고) evidence에 넣는다.
+3. date_text에는 원문 날짜 표현을 그대로 쓴다. 해석한 날짜는 date에 YYYY-MM-DD로 쓴다. 연도가 없으면 기준일 다음에 오는 가장 가까운 날로 본다.
+4. 마감이 있는 것(제출·납부·신청·회신)은 deadline에 YYYY-MM-DD로 마감일을 넣는다. 마감이 없으면 null.
+5. kind는 반드시 다음 중 하나: "제출", "일정", "준비물", "비용", "안내".
+6. 준비물은 하나로 묶지 말고 품목별로 나눠 title에 품목을 쓴다. (예: "도시락", "멀미약")
+7. 인사말, 감사 문구, 연락처, 일반 안내는 항목으로 만들지 않는다. 단 제출처·연락처가 행동에 필요하면 where에 넣는다.
+8. 공지가 여러 개면 각 항목의 source에 어느 공지에서 나왔는지 첫 줄을 15자 이내로 적는다. 하나면 null.
+9. 날짜와 요일이 서로 맞지 않거나(예: 12월 8일(월)인데 실제로는 화요일), 기준이 모호하면 needs_check에 적는다.
+10. 출력은 아래 스키마의 JSON 객체 하나만. 설명, 인사말, 코드펜스 금지.
+
+스키마:
+{"summary":"공지 전체를 한 문장으로","items":[{"title":"챙길 일(24자 이내)","kind":"제출|일정|준비물|비용|안내","date":"YYYY-MM-DD|null","date_text":"원문 날짜 표현|null","time":"HH:MM|null","deadline":"YYYY-MM-DD|null","where":"제출처·장소|null","amount":"금액 표기|null","evidence":"원문 문장","source":"공지 구분|null"}],"needs_check":["사람이 확인해야 할 점"]}`;
+
+function userPrompt(text, refISO) {
+  const weekday = ['일', '월', '화', '수', '목', '금', '토'][new Date(refISO + 'T00:00:00').getDay()];
+  return `기준일: ${refISO} (${weekday}) — 이 날짜를 "오늘"로 보고 상대 날짜를 해석해라.
+
+[공지 원문]
+${text}`;
+}
+
+function buildMessages(text, refISO) {
+  return [
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: userPrompt(text, refISO) }
+  ];
+}
+
+class AIError extends Error {
+  constructor(code, message, detail) {
+    super(message);
+    this.code = code;
+    this.detail = detail;
+  }
+}
+
+async function postJSON(url, body, headers, signal, timeoutMs = 70000) {
+  const ctrl = new AbortController();
+  const onAbort = () => ctrl.abort();
+  if (signal) signal.addEventListener('abort', onAbort);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      const code = res.status === 429 ? 'BUSY'
+        : res.status === 402 ? 'BUSY'
+        : res.status === 401 || res.status === 403 ? 'AUTH'
+        : 'HTTP';
+      throw new AIError(code, `HTTP ${res.status}`, text.slice(0, 300));
+    }
+    return JSON.parse(text);
+  } catch (e) {
+    if (e.name === 'AbortError') throw new AIError('TIMEOUT', '요청 시간이 초과되었습니다.');
+    if (e instanceof AIError) throw e;
+    throw new AIError('NETWORK', '네트워크 오류', String(e));
+  } finally {
+    clearTimeout(timer);
+    if (signal) signal.removeEventListener('abort', onAbort);
+  }
+}
+
+function pickContent(data) {
+  const c = data?.choices?.[0]?.message?.content;
+  if (typeof c === 'string') return c;
+  throw new AIError('EMPTY', 'AI가 빈 응답을 보냈습니다.');
+}
+
+function parseJSONLoose(text) {
+  if (!text) throw new AIError('EMPTY', 'AI가 빈 응답을 보냈습니다.');
+  let s = String(text).trim();
+  s = s.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  const first = s.indexOf('{');
+  const last = s.lastIndexOf('}');
+  if (first > -1 && last > first) s = s.slice(first, last + 1);
+  try {
+    return JSON.parse(s);
+  } catch (_) {
+    // 흔한 손상 복구: 뒤에 붙은 쉼표, 잘린 괄호
+    const repaired = s
+      .replace(/,\s*([}\]])/g, '$1')
+      .replace(/[\u0000-\u001f]+/g, ' ');
+    try { return JSON.parse(repaired); } catch (_e) { /* 아래에서 재시도 */ }
+    const closed = repaired + ']}'.slice(0, Math.max(0, 2 - (repaired.match(/[}\]]/g) || []).length));
+    try { return JSON.parse(closed); } catch (_e2) {
+      throw new AIError('PARSE', 'AI 응답을 JSON으로 읽지 못했습니다.', s.slice(0, 200));
+    }
+  }
+}
+
+/**
+ * 공지를 분석한다.
+ * @returns {Promise<{data:object, engine:string, model:string, ms:number}>}
+ */
+async function analyze(text, { engine = 'auto', apiKey = '', refISO, signal, onStage } = {}) {
+  const started = performance.now();
+  const messages = buildMessages(text, refISO);
+
+  if (engine === 'openai') {
+    if (!apiKey) throw new AIError('AUTH', '설정에서 API 키를 먼저 입력해 주세요.');
+    onStage?.(1);
+    const data = await postJSON(OPENAI_ENDPOINT, {
+      model: 'gpt-4o-mini',
+      messages,
+      temperature: 0.1,
+      response_format: { type: 'json_object' }
+    }, { Authorization: `Bearer ${apiKey}` }, signal);
+    return { data: parseJSONLoose(pickContent(data)), engine: 'openai', model: 'gpt-4o-mini', ms: Math.round(performance.now() - started) };
+  }
+
+  onStage?.(1);
+  const data = await postJSON(FREE_ENDPOINT, {
+    model: 'openai-fast',
+    messages,
+    temperature: 0.1,
+    response_format: { type: 'json_object' }
+  }, {}, signal);
+  return {
+    data: parseJSONLoose(pickContent(data)),
+    engine: 'ai',
+    model: data?.model || 'openai-fast',
+    ms: Math.round(performance.now() - started)
+  };
+}
+
+
+/* ===== js/ics.js ===== */
+// ics.js — 캘린더 파일(.ics) 만들기. 휴대폰 기본 캘린더에 그대로 넣을 수 있다.
+
+const esc = (s) => String(s || '')
+  .replace(/\\/g, '\\\\')
+  .replace(/;/g, '\\;')
+  .replace(/,/g, '\\,')
+  .replace(/\r?\n/g, '\\n');
+
+// RFC 5545: 75 octet 줄바꿈 (TextEncoder가 없는 환경도 고려)
+function byteLen(s) {
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+  let n = 0;
+  for (const ch of s) n += ch.codePointAt(0) > 0x7ff ? 3 : ch.codePointAt(0) > 0x7f ? 2 : 1;
+  return n;
+}
+
+function fold(line) {
+  if (byteLen(line) <= 73) return line;
+  const out = [];
+  let chunk = '';
+  for (const ch of line) {
+    if (byteLen(chunk + ch) > 73) {
+      out.push(chunk);
+      chunk = ' ' + ch;
+    } else {
+      chunk += ch;
+    }
+  }
+  if (chunk) out.push(chunk);
+  return out.join('\r\n');
+}
+
+const compact = (iso) => iso.replace(/-/g, '');
+function stampUTC(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+}
+
+const kindEmoji = { 제출: '[제출]', 일정: '[일정]', 준비물: '[준비물]', 비용: '[납부]', 안내: '[안내]' };
+
+function buildICS(items, { calendarName = '챙김 · 공지 챙길 것' } = {}) {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//chaenggim//AI notice organizer//KO',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${esc(calendarName)}`,
+    'X-WR-TIMEZONE:Asia/Seoul'
+  ];
+  const stamp = stampUTC();
+  items.filter((it) => it.deadline || it.date).forEach((it, i) => {
+    const day = it.deadline || it.date;
+    const desc = [
+      it.amount ? `금액: ${it.amount}` : '',
+      it.where ? `제출처: ${it.where}` : '',
+      it.evidence ? `원문: ${it.evidence}` : ''
+    ].filter(Boolean).join('\n');
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:chaenggim-${day.replace(/-/g, '')}-${i}@chaenggim.app`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${compact(day)}`,
+      `DTEND;VALUE=DATE:${compact(addDay(day))}`,
+      `SUMMARY:${esc(`${kindEmoji[it.kind] || ''} ${it.title}`.trim())}`,
+      `DESCRIPTION:${esc(desc)}`,
+      // 마감은 하루 전 저녁에 미리 알린다
+      'BEGIN:VALARM',
+      `TRIGGER:${it.deadline ? '-PT15H' : '-P1D'}`,
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${esc(`${it.title} ${it.deadline ? '마감' : '일정'} 안내`)}`,
+      'END:VALARM',
+      'END:VEVENT'
+    );
+  });
+  lines.push('END:VCALENDAR');
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+function addDay(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  d.setDate(d.getDate() + 1);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function googleCalendarLink(item) {
+  const day = item.deadline || item.date;
+  if (!day) return null;
+  const start = compact(day);
+  const end = compact(addDay(day));
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `${kindEmoji[item.kind] || ''} ${item.title}`.trim(),
+    dates: `${start}/${end}`,
+    details: [item.amount ? `금액: ${item.amount}` : '', item.where ? `${item.where}` : '', item.evidence ? `원문: ${item.evidence}` : '']
+      .filter(Boolean).join('\n')
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function summaryText(result) {
+  const head = `${result.summary}`;
+  const lines = result.items.map((it) => {
+    const when = (it.deadline || it.date) ? formatKDate(it.deadline || it.date) : '날짜 미정';
+    const extra = [it.amount, it.where].filter(Boolean).join(' · ');
+    return `- [${it.kind}] ${it.title} — ${when}${extra ? ` (${extra})` : ''}`;
+  });
+  return [head, '', ...lines].join('\n');
+}
+
+
+/* ===== js/samples.js ===== */
+// 예시 공지 — 실제 학교·학원에서 오는 형태를 그대로 옮긴 샘플
+const SAMPLES = [
+  {
+    label: '현장체험학습',
+    text: `2026학년도 2학기 현장체험학습 안내
+
+안녕하세요. 학부모님. 늘 학교 교육에 관심을 가져 주셔서 감사합니다.
+12월 11일(금)에 실시하는 1학년 현장체험학습(경주)과 관련하여 아래와 같이 안내드립니다.
+
+- 일시: 12월 11일(금) 08:30 교실 집결, 17:30 학교 도착 예정
+- 참가비: 1인 25,000원 (12월 8일(화)까지 담임선생님께 현금 또는 계좌이체)
+- 제출: 참가동의서, 개인정보이용동의서 (12월 7일(월)까지)
+- 준비물: 도시락, 물, 필기도구, 멀미약(필요한 학생만)
+- 복장: 교복 착용, 운동화
+- 기타: 우천 시 일정이 변경될 수 있으며 별도 안내드립니다.
+- 문의: 2학년부 054-000-0000`
+  },
+  {
+    label: '학원 12월 안내',
+    text: `[겨울방학 특강 신청 안내]
+
+수강생 여러분 안녕하세요. 12월 수업 일정과 겨울방학 특강 안내입니다.
+
+1. 12월 정규수업은 12월 19일(토)까지 진행되고, 12월 22일(화)부터 겨울방학 특강이 시작됩니다.
+2. 특강 신청은 12월 12일(금) 18시까지 학원 데스크 또는 카톡으로 받습니다. 반별 정원이 12명이라 조기 마감될 수 있습니다.
+3. 특강 수강료는 과목당 240,000원이고, 12월 15일(화)까지 납부해야 자리가 확정됩니다.
+4. 12월 20일(일) 오후 2시에 학부모 설명회가 있으며, 참석을 원하시면 12월 18일(금)까지 회신 부탁드립니다.
+5. 결석 보강은 수업 후 30분간 진행되며, 보강 신청은 결석 당일까지 가능합니다.`
+  },
+  {
+    label: '수행평가·반 공지',
+    text: `1학년 2반 12월 셋째 주 안내
+
+반장입니다. 이번 주 안내사항 전달드립니다.
+
+▶ 국어 수행평가: 12월 16일(수) 5교시, 범위는 4단원 전체. 독서 기록장은 12월 15일(화)까지 제출.
+▶ 수학 수행평가: 12월 18일(금) 2교시, 계산기 지참 가능. 문제집 88~104쪽 미리 풀어오기.
+▶ 체육: 12월 17일(목) 줄넘기 실기. 줄넘기 없는 사람은 12월 16일(수)까지 체육 선생님께 말하기.
+▶ 학급 문고 반납: 12월 19일(토)까지. 늦으면 학급 회비에서 처리됩니다.
+▶ 12월 22일(화) 17시에 학교 시상식이 있어 2반은 6교시 후 바로 이동합니다.`
+  }
+];
+
+
+/* ===== js/app.js ===== */
+
+const $ = (sel) => document.querySelector(sel);
+const el = {
+  input: $('#noticeInput'),
+  count: $('#charCount'),
+  analyze: $('#analyzeBtn'),
+  clear: $('#clearBtn'),
+  mask: $('#maskToggle'),
+  note: $('#inputNote'),
+  empty: $('#emptyState'),
+  loading: $('#loadingState'),
+  steps: $('#stepList'),
+  body: $('#resultBody'),
+  toast: $('#toast'),
+  dialog: $('#settingsDialog'),
+  settingsToggle: $('#settingsToggle'),
+  keyField: $('#keyField'),
+  apiKey: $('#apiKey'),
+  settingsReset: $('#settingsReset')
+};
+
+const STORE = {
+  checks: 'chaenggim.checks.v1',
+  engine: 'chaenggim.engine.v1',
+  key: 'chaenggim.key.v1'
+};
+let current = null; // 마지막 분석 결과
+let controller = null;
+
+/* ---------- 공통 ---------- */
+function toast(msg, ms = 2600) {
+  el.toast.textContent = msg;
+  el.toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.toast.classList.remove('show'), ms);
+}
+
+function loadJSON(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function saveJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 저장 실패는 무시 */ }
+}
+
+function itemKey(it) {
+  return `${it.kind}|${it.title}|${it.deadline || it.date || ''}`;
+}
+
+/** 원문 확인이 필요한 항목인가 (근거 불일치 또는 날짜 경고) */
+function isRisky(it) {
+  return Boolean((it.warnings && it.warnings.length) || (it.verify && it.verify.level !== 'exact'));
+}
+
+function setLoading(on) {
+  el.analyze.disabled = on;
+  el.analyze.classList.toggle('is-loading', on);
+  el.analyze.querySelector('.btn-label').textContent = on ? '정리하는 중' : '챙길 것 뽑기';
+}
+
+function markStep(n) {
+  [...el.steps.children].forEach((li, i) => {
+    li.classList.toggle('done', i < n);
+    li.classList.toggle('wait', i > n);
+  });
+}
+
+/* ---------- 입력 ---------- */
+el.input.addEventListener('input', () => {
+  const n = el.input.value.length;
+  el.count.textContent = `${n.toLocaleString()}자`;
+  el.count.style.color = n > 12000 ? 'var(--accent)' : '';
+  updatePIIHint();
+});
+
+/** 전송 전에 가릴 개인정보가 몇 건인지 미리 보여 준다 */
+function updatePIIHint() {
+  const hint = document.getElementById('piiHint');
+  if (!hint) return;
+  if (!el.mask.checked) {
+    hint.textContent = '가리기를 꺼 두었습니다. 공지 내용이 그대로 전송됩니다.';
+    hint.style.color = 'var(--accent)';
+    return;
+  }
+  const raw = el.input.value;
+  if (!raw.trim()) {
+    hint.textContent = '휴대폰 번호·주민등록번호를 브라우저에서 ○○로 바꾼 뒤 전송합니다';
+    hint.style.color = '';
+    return;
+  }
+  const { count } = maskPII(raw);
+  if (count > 0) {
+    hint.textContent = `이 공지에서 ${count}건을 가린 뒤 전송합니다 (휴대폰·주민등록번호 형태)`;
+    hint.style.color = 'var(--green)';
+  } else {
+    hint.textContent = '가릴 개인정보를 찾지 못했습니다. 이름·주소는 직접 확인해 주세요';
+    hint.style.color = '';
+  }
+}
+
+document.querySelectorAll('[data-sample]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const s = SAMPLES[Number(btn.dataset.sample)];
+    if (!s) return;
+    el.input.value = s.text;
+    el.input.dispatchEvent(new Event('input'));
+    el.input.focus();
+  });
+});
+
+el.clear.addEventListener('click', () => {
+  el.input.value = '';
+  el.input.dispatchEvent(new Event('input'));
+  el.input.focus();
+});
+
+/* ---------- 설정 ---------- */
+function readSettings() {
+  const engine = localStorage.getItem(STORE.engine) || 'auto';
+  const key = sessionStorage.getItem(STORE.key) || '';
+  return { engine, key };
+}
+
+function applySettingsToUI() {
+  const { engine, key } = readSettings();
+  document.querySelectorAll('input[name=engine]').forEach((r) => { r.checked = r.value === engine; });
+  el.apiKey.value = key;
+  el.keyField.hidden = engine !== 'openai';
+  updateEngineNote(engine);
+}
+
+function updateEngineNote(engine) {
+  if (engine === 'rules') el.note.textContent = '규칙 기반 모드입니다. 공지가 AI 서버로 전송되지 않습니다.';
+  else if (engine === 'openai') el.note.textContent = '내 OpenAI 키로 분석합니다. 키는 이 탭에만 보관되고 OpenAI로만 전송됩니다(탭을 닫으면 지워집니다).';
+  else el.note.textContent = '분석에는 무료 AI가 쓰입니다. 입력한 공지는 분석을 위해 AI 서버로 전송되며, 이 브라우저에는 저장되지 않습니다.';
+}
+
+el.settingsToggle.addEventListener('click', () => {
+  applySettingsToUI();
+  el.dialog.showModal();
+});
+
+document.querySelectorAll('input[name=engine]').forEach((r) => {
+  r.addEventListener('change', () => {
+    localStorage.setItem(STORE.engine, r.value);
+    el.keyField.hidden = r.value !== 'openai';
+    updateEngineNote(r.value);
+  });
+});
+
+el.apiKey.addEventListener('input', () => {
+  if (el.apiKey.value.trim()) sessionStorage.setItem(STORE.key, el.apiKey.value.trim());
+  else sessionStorage.removeItem(STORE.key);
+});
+
+el.settingsReset.addEventListener('click', () => {
+  localStorage.removeItem(STORE.engine);
+  sessionStorage.removeItem(STORE.key);
+  applySettingsToUI();
+  toast('기본값으로 돌렸습니다');
+});
+
+/* ---------- 분석 ---------- */
+el.analyze.addEventListener('click', run);
+
+async function run() {
+  const raw = el.input.value.trim();
+  if (raw.length < 12) {
+    toast('공지 내용을 조금 더 넣어 주세요');
+    el.input.focus();
+    return;
+  }
+  const { engine, key } = readSettings();
+  const refISO = todayISO();
+
+  let payload = raw;
+  let masked = 0;
+  if (el.mask.checked) {
+    const m = maskPII(raw);
+    payload = m.text;
+    masked = m.count;
+  }
+
+  // AI로 보내기 전에 한 번 확인한다 (이 탭에서 한 번만)
+  let engineToUse = engine;
+  if (engine !== 'rules') {
+    const decision = await askSendConfirm(payload);
+    if (decision === 'cancel') return;
+    if (decision === 'rules') engineToUse = 'rules';
+  }
+
+  controller?.abort();
+  controller = new AbortController();
+
+  el.empty.hidden = true;
+  el.body.hidden = true;
+  el.loading.hidden = false;
+  markStep(0);
+  setLoading(true);
+
+  try {
+    let result;
+    if (engineToUse === 'rules') {
+      markStep(2);
+      result = ruleExtract(payload, refISO);
+      result.masked = masked;
+    } else {
+      const stageTimer = [setTimeout(() => markStep(2), 2600), setTimeout(() => markStep(3), 6000)];
+      let out;
+      try {
+        out = await analyze(payload, { engine: engineToUse, apiKey: key, refISO, signal: controller.signal });
+      } catch (e) {
+        if (e instanceof AIError && e.code === 'BUSY') {
+          toast('무료 AI가 붐벼서 8초 뒤 한 번 더 시도합니다', 4000);
+          markStep(1);
+          await new Promise((r) => setTimeout(r, 8000));
+          out = await analyze(payload, { engine: engineToUse, apiKey: key, refISO, signal: controller.signal });
+        } else {
+          throw e;
+        }
+      }
+      stageTimer.forEach(clearTimeout);
+      result = normalizeAI(out.data, payload, refISO);
+      result.model = out.model;
+      result.ms = out.ms;
+      result.masked = masked;
+    }
+    markStep(4);
+    await new Promise((r) => setTimeout(r, 220));
+    current = result;
+    render(result, raw);
+    el.loading.hidden = true;
+    el.body.hidden = false;
+  } catch (err) {
+    el.loading.hidden = true;
+    el.empty.hidden = true;
+    el.body.hidden = false;
+    renderError(err, payload, refISO, masked);
+  } finally {
+    setLoading(false);
+  }
+}
+
+const SEND_CONFIRMED = 'chaenggim.sendconfirm.v1';
+
+/** 전송 직전 확인창. 'ok' | 'rules' | 'cancel' */
+function askSendConfirm(payload) {
+  return new Promise((resolve) => {
+    if (sessionStorage.getItem(SEND_CONFIRMED) === '1') { resolve('ok'); return; }
+    const dlg = document.getElementById('sendDialog');
+    if (!dlg || typeof dlg.showModal !== 'function') { resolve('ok'); return; }
+    const preview = document.getElementById('sendPreview');
+    const cb = document.getElementById('sendConfirm');
+    const go = document.getElementById('sendGo');
+    const rules = document.getElementById('sendRules');
+
+    preview.textContent = payload.length > 700 ? payload.slice(0, 700) + '\n…' : payload;
+    cb.checked = false;
+    go.disabled = true;
+
+    const onCb = () => { go.disabled = !cb.checked; };
+    cb.addEventListener('change', onCb);
+    const finish = (v) => {
+      cb.removeEventListener('change', onCb);
+      go.onclick = null;
+      rules.onclick = null;
+      if (dlg.open) dlg.close();
+      resolve(v);
+    };
+    go.onclick = () => { sessionStorage.setItem(SEND_CONFIRMED, '1'); finish('ok'); };
+    rules.onclick = () => finish('rules');
+    dlg.addEventListener('cancel', () => finish('cancel'), { once: true });
+    dlg.showModal();
+  });
+}
+
+function renderError(err, payload, refISO, masked) {
+  const code = err instanceof AIError ? err.code : 'UNKNOWN';
+  const msg = {
+    BUSY: '무료 AI가 지금 붐빕니다. 잠시 뒤 다시 시도하거나, 규칙 기반으로 먼저 정리해 보세요.',
+    TIMEOUT: 'AI 응답이 늦어 시간이 초과됐습니다. 규칙 기반으로 먼저 정리해 보세요.',
+    NETWORK: '네트워크에 연결하지 못했습니다. 연결을 확인해 주세요.',
+    AUTH: 'API 키가 필요하거나 올바르지 않습니다. 설정에서 확인해 주세요.',
+    PARSE: 'AI 응답 형식이 예상과 달랐습니다. 다시 시도해 주세요.',
+    EMPTY: 'AI가 빈 응답을 보냈습니다. 다시 시도해 주세요.'
+  }[code] || '분석 중 문제가 생겼습니다.';
+
+  el.body.innerHTML = `
+    <div class="result">
+      <div class="check-note" style="background:#fbeceb;border-color:#f2d5cf;color:#9c2f22">
+        <b>AI 분석을 마치지 못했습니다</b>
+        ${escapeHTML(msg)}
+        ${code === 'BUSY' ? '<br><small>무료 AI는 같은 네트워크에서 짧은 간격으로 여러 번 부르면 잠시 막힙니다.</small>' : ''}
+      </div>
+      <div class="actions">
+        <button class="action-btn strong" id="retryBtn">다시 시도</button>
+        <button class="action-btn" id="rulesBtn">규칙 기반으로 정리</button>
+        <button class="action-btn" id="settingsBtn2">설정 열기</button>
+      </div>
+    </div>`;
+  $('#retryBtn')?.addEventListener('click', run);
+  $('#settingsBtn2')?.addEventListener('click', () => { applySettingsToUI(); el.dialog.showModal(); });
+  $('#rulesBtn')?.addEventListener('click', () => {
+    const result = ruleExtract(payload, refISO);
+    result.masked = masked;
+    result.fallbackReason = msg;
+    current = result;
+    render(result, el.input.value);
+  });
+}
+
+/* ---------- 결과 렌더 ---------- */
+function escapeHTML(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function ddayPill(it) {
+  if (typeof it.dday !== 'number') return '';
+  const d = it.dday;
+  if (d < 0) return `<span class="pill pill-late">지남</span>`;
+  if (d === 0) return `<span class="pill pill-urgent">오늘</span>`;
+  if (d <= 3) return `<span class="pill pill-urgent">D-${d}</span>`;
+  if (d <= 7) return `<span class="pill pill-soon">D-${d}</span>`;
+  return `<span class="pill pill-normal">D-${d}</span>`;
+}
+
+function renderItem(it, checked) {
+  const when = it.deadline || it.date;
+  const src = it.source ? `<span>· ${escapeHTML(it.source)}</span>` : '';
+  const risky = isRisky(it);
+  const verify = it.verify && it.verify.level !== 'exact'
+    ? `<span class="verify verify-warn" title="원문에서 이 문장을 그대로 찾지 못했습니다">${escapeHTML(it.verify.label)}</span>`
+    : '';
+  const riskBadge = risky ? '<span class="risk-badge">확인 필요</span>' : '';
+  return `
+    <div class="item ${checked ? 'checked' : ''} ${risky ? 'item-warn' : ''}" data-key="${escapeHTML(itemKey(it))}" title="${risky ? '원문과 대조해 직접 확인해 주세요' : ''}">
+      <div class="check-wrap">
+        <input type="checkbox" id="chk-${escapeHTML(itemKey(it)).replace(/[^\w가-힣]/g, '')} " ${checked ? 'checked' : ''} aria-label="${escapeHTML(it.title)} 완료">
+        <span class="check-box" aria-hidden="true"></span>
+      </div>
+      <div>
+        <div class="item-head">
+          <span class="kind kind-${it.kind}">${it.kind}</span>
+          <span class="item-title">${escapeHTML(it.title)}</span>
+          ${ddayPill(it)}
+          ${riskBadge}
+        </div>
+        <div class="item-sub">
+          ${when ? `<span class="date">${formatKDate(when)}${it.time ? ' ' + escapeHTML(it.time) : ''}${it.deadline ? ' 마감' : ''}</span>` : '<span class="date">날짜 미정</span>'}
+          ${it.amount ? `<span class="amount">${escapeHTML(it.amount)}</span>` : ''}
+          ${it.where ? `<span>${escapeHTML(it.where)}</span>` : ''}
+          ${src}
+          ${verify}
+        </div>
+        ${it.evidence ? `<details class="evidence"><summary></summary><blockquote>${escapeHTML(it.evidence)}</blockquote></details>` : ''}
+      </div>
+    </div>`;
+}
+
+function render(result, rawSource) {
+  const checks = loadJSON(STORE.checks, {});
+  const withDate = result.items.filter((i) => i.deadline || i.date);
+  const preps = result.items.filter((i) => i.kind === '준비물');
+  const deadlines = withDate.filter((i) => i.deadline && i.kind !== '준비물').sort((a, b) => a.sortKey - b.sortKey);
+  const events = withDate.filter((i) => !i.deadline && i.kind !== '준비물' && i.kind !== '안내').sort((a, b) => a.sortKey - b.sortKey);
+  const shown = new Set([...deadlines, ...events, ...preps].map(itemKey));
+  const notes = result.items.filter((i) => !shown.has(itemKey(i)));
+
+  const exact = result.items.filter((i) => i.verify?.level === 'exact').length;
+  const riskyCount = result.items.filter(isRisky).length;
+  const engineBadge = result.engine === 'ai'
+    ? `<span class="badge badge-ai">AI 추출 · ${escapeHTML(result.model || 'LLM')}</span>`
+    : `<span class="badge badge-rules">규칙 기반 정리</span>`;
+
+  const top = result.items.find((i) => typeof i.dday === 'number' && i.dday >= 0);
+  const topLabel = top ? (top.title.length > 7 ? top.title.slice(0, 7) + '…' : top.title) : '';
+  const hero = top
+    ? `<div class="dday-hero"><b>${top.dday === 0 ? 'D-DAY' : 'D-' + top.dday}</b><span>${escapeHTML(topLabel)}</span></div>`
+    : '';
+
+  const prepHTML = preps.length ? `
+    <div class="prep-box">
+      <h4>준비물 · 챙겨야 할 물건</h4>
+      <div class="prep-list">
+        ${preps.map((p) => {
+          const k = itemKey(p);
+          return `<label class="prep ${checks[k] ? 'done' : ''}" data-key="${escapeHTML(k)}">
+            <input type="checkbox" ${checks[k] ? 'checked' : ''}> ${escapeHTML(p.title)}
+          </label>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
+  const noteHTML = notes.length ? `
+    <div class="section-h">참고 <span class="line"></span></div>
+    ${notes.map((it) => renderItem(it, checks[itemKey(it)])).join('')}` : '';
+
+  document.body.classList.add('has-result');
+
+  const needsHTML = result.needsCheck?.length ? `
+    <div class="check-note">
+      <b>확인해 주세요 (${result.needsCheck.length})</b>
+      <ul>${result.needsCheck.map((n) => `<li>${escapeHTML(n)}</li>`).join('')}</ul>
+    </div>` : '';
+
+  el.body.innerHTML = `
+    <div class="result">
+      <div class="result-top">
+        <div>
+          <p class="result-summary">${escapeHTML(result.summary || '공지에서 챙길 것을 정리했습니다.')}</p>
+          <div class="result-meta">
+            ${engineBadge}
+            <span>챙길 것 ${result.items.length}개</span>
+            <span>원문 일치 ${exact}/${result.items.length}</span>
+            ${riskyCount ? `<span style="color:var(--amber)">확인 필요 ${riskyCount}</span>` : ''}
+            ${result.ms ? `<span>${(result.ms / 1000).toFixed(1)}초</span>` : ''}
+            ${result.masked ? `<span>개인정보 ${result.masked}건 가림</span>` : ''}
+          </div>
+        </div>
+        ${hero}
+      </div>
+
+      ${deadlines.length ? `<div class="section-h">마감 <span class="line"></span></div>${deadlines.map((it) => renderItem(it, checks[itemKey(it)])).join('')}` : ''}
+      ${events.length ? `<div class="section-h">일정 <span class="line"></span></div>${events.map((it) => renderItem(it, checks[itemKey(it)])).join('')}` : ''}
+      ${prepHTML}
+      ${noteHTML}
+      ${needsHTML}
+
+      <div class="actions">
+        <button class="action-btn strong" id="icsBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18M12 15v4M10 17h4"/></svg>
+          캘린더 파일 받기
+        </button>
+        <button class="action-btn" id="copyBtn">요약 복사</button>
+        <button class="action-btn" id="printBtn">체크리스트 인쇄</button>
+        <button class="action-btn" id="gcalBtn" ${!top ? 'hidden' : ''}>첫 일정 구글 캘린더에 추가</button>
+      </div>
+      <p class="result-foot">
+        캘린더 파일(.ics)을 열면 휴대폰 기본 캘린더에 일정이 들어가고, 마감 항목은 하루 전에 알림이 울립니다.<br>
+        항목마다 ‘원문 보기’를 열면 AI가 근거로 삼은 문장을 그대로 확인할 수 있습니다.
+      </p>
+    </div>`;
+
+  wireResult(result, rawSource);
+}
+
+function wireResult(result, rawSource) {
+  el.body.querySelectorAll('.item').forEach((node) => {
+    const key = node.dataset.key;
+    const input = node.querySelector('input[type=checkbox]');
+    input.addEventListener('change', () => {
+      node.classList.toggle('checked', input.checked);
+      const checks = loadJSON(STORE.checks, {});
+      if (input.checked) checks[key] = true; else delete checks[key];
+      saveJSON(STORE.checks, checks);
+    });
+  });
+  el.body.querySelectorAll('.prep').forEach((node) => {
+    const key = node.dataset.key;
+    const input = node.querySelector('input');
+    input.addEventListener('change', () => {
+      node.classList.toggle('done', input.checked);
+      const checks = loadJSON(STORE.checks, {});
+      if (input.checked) checks[key] = true; else delete checks[key];
+      saveJSON(STORE.checks, checks);
+    });
+  });
+
+  $('#icsBtn')?.addEventListener('click', () => {
+    let items = result.items.filter((i) => i.deadline || i.date);
+    if (!items.length) { toast('날짜가 있는 항목이 없어 캘린더를 만들 수 없습니다'); return; }
+    const risky = items.filter(isRisky);
+    if (risky.length) {
+      const list = risky.slice(0, 6).map((i) => `· ${i.title}`).join('\n');
+      const ok = window.confirm(`원문에서 확인이 필요한 항목이 ${risky.length}개 있습니다.\n${list}\n\n이 항목을 빼고 캘린더를 만들까요?\n(취소를 누르면 전부 넣습니다. 잘못된 날짜가 들어갈 수 있습니다.)`);
+      if (ok) items = items.filter((i) => !isRisky(i));
+      if (!items.length) { toast('남은 일정이 없습니다. 원문을 확인해 주세요'); return; }
+    }
+    const ics = buildICS(items);
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `챙김_${todayISO().replace(/-/g, '')}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast(`${items.length}개 일정을 캘린더 파일로 만들었습니다`);
+  });
+
+  $('#copyBtn')?.addEventListener('click', async () => {
+    const text = summaryText(result);
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('요약을 복사했습니다');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      toast('요약을 복사했습니다');
+    }
+  });
+
+  $('#printBtn')?.addEventListener('click', () => window.print());
+
+  $('#gcalBtn')?.addEventListener('click', () => {
+    const first = result.items.find((i) => i.deadline || i.date);
+    const link = first && googleCalendarLink(first);
+    if (link) window.open(link, '_blank', 'noopener');
+  });
+
+  el.body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- 시작 ---------- */
+applySettingsToUI();
+el.input.dispatchEvent(new Event('input'));
+el.mask.addEventListener('change', updatePIIHint);
+
+</script>
+</body>
+</html>
